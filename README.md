@@ -8,7 +8,7 @@ Tide generates synthetic financial transaction graphs with realistic topology, e
 
 ```bash
 # Clone and install
-git clone https://github.com/mntijn/tide.git
+git clone https://github.com/mntijn/Tide.git
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
