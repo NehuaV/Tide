@@ -701,3 +701,271 @@ def plot_pattern_instance(
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(save_path)
     return fig
+
+
+# ---------------------------------------------------------------------------
+# Member 1 & Member 2 Unified Loaders and Slide/Notebook Figures
+# ---------------------------------------------------------------------------
+def load_m1_results(
+    path: str | Path = REPO_ROOT / "docs" / "project3" / "m1_results.json",
+) -> dict[str, Any]:
+    """Load structured Member 1 experiment summaries from git-tracked JSON."""
+    with open(path, "r") as f:
+        return json.load(f)
+
+
+def m1_experiments_dataframe(m1_data: dict[str, Any]) -> pd.DataFrame:
+    """Convert Member 1 experiment JSON into a tidy comparison table."""
+    rows = []
+    for exp in m1_data.get("experiments", []):
+        bt = exp["by_type"]
+        rows.append({
+            "Experiment": exp["label"],
+            "Override": exp["override"],
+            "Transactions": exp["transactions"],
+            "Fraud Tx": exp["fraudulent"],
+            "Illicit (%)": round(exp["illicit_ratio_pct"], 4),
+            "Imbalance (:1)": exp["imbalance_ratio"],
+            "Payment (%)": bt["Payment"]["share_pct"],
+            "Transfer (%)": bt["Transfer"]["share_pct"],
+            "Transfer Fraud (%)": bt["Transfer"]["fraud_rate_pct"],
+            "Legit Dep $7k-$10k (%)": exp["legit_deposit_structuring_pct"],
+            "Band Fraud (%)": exp["structuring_band_fraud_pct"],
+        })
+    return pd.DataFrame(rows)
+
+
+def plot_m1_amount_distributions(
+    tx_df: pd.DataFrame,
+    save_path: str | Path | None = None,
+    run_label: str = "Generated (baseline)",
+) -> plt.Figure:
+    """
+    Plot 2x2 log10 transaction amount distributions by type overlaid with Paper Table 4
+    configured log-normal PDFs and the $7,000-$9,999 CTR structuring band.
+    """
+    setup_slide_style()
+    tx_clean = tx_df["transaction_type"].astype(str).map(_clean_tx_type)
+    types_order = ["PAYMENT", "TRANSFER", "DEPOSIT", "WITHDRAWAL"]
+    bins = np.linspace(0, 6, 91)
+    xs = np.linspace(0, 6, 400)
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.5, 5.8), sharex=True)
+    for ax, t_key in zip(axes.flat, types_order):
+        t4 = PAPER_TABLE_4[t_key]
+        mu, sigma = t4["mu"], t4["sigma"]
+        sub = tx_df.loc[(tx_clean == t_key) & (tx_df["amount"] > 0), "amount"]
+        ax.hist(
+            np.log10(sub),
+            bins=bins,
+            density=True,
+            color=C_BLUE,
+            alpha=0.58,
+            linewidth=0,
+            label=run_label,
+        )
+        m_log10 = mu / np.log(10)
+        s_log10 = sigma / np.log(10)
+        pdf = np.exp(-((xs - m_log10) ** 2) / (2 * s_log10 ** 2)) / (s_log10 * np.sqrt(2 * np.pi))
+        ax.plot(xs, pdf, color=C_ORANGE, lw=2.1, label="Configured log-normal (Table 4)")
+        ax.axvspan(np.log10(7000), np.log10(9999), color=C_GREY, alpha=0.10, lw=0)
+
+        med = float(sub.median())
+        mean = float(sub.mean())
+        th_mean = float(np.exp(mu + sigma ** 2 / 2))
+        ax.set_title(
+            f"{t_key.title()}   med ${med:,.0f} | mean ${mean:,.0f} (theory ${th_mean:,.0f})",
+            fontsize=10.5,
+            loc="left",
+            color="#191919",
+            parse_math=False,
+        )
+        ax.set_yticks([])
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.set_xticks(range(0, 7))
+        ax.set_xticklabels(["$1", "$10", "$100", "$1k", "$10k", "$100k", "$1M"])
+
+    for ax in axes[1]:
+        ax.set_xlabel("Transaction amount (log scale, mixed unconverted currencies)", fontsize=10.5)
+
+    axes[0, 0].legend(frameon=False, fontsize=9.2, loc="upper right")
+    ann = axes[1, 0].annotate(
+        "Grey band: $7,000-$9,999\n(under $10k CTR threshold)",
+        xy=(3.92, 0.25),
+        xytext=(4.22, 0.37),
+        fontsize=8.8,
+        color=C_GREY,
+        arrowprops=dict(arrowstyle="-", color=C_GREY, lw=0.9),
+    )
+    ann.set_parse_math(False)
+    fig.suptitle(
+        "Generated Amounts Follow Configured Log-Normals Plus Tail/Threshold Mass",
+        x=0.015,
+        ha="left",
+        fontsize=13.5,
+        fontweight="bold",
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    if save_path:
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path)
+    return fig
+
+
+def plot_m1_experiments(
+    m1_data: dict[str, Any],
+    save_path: str | Path | None = None,
+) -> plt.Figure:
+    """
+    Plot Member 1's 7 parameter-sensitivity experiments (Exp A-G, 1k individuals, seed 42),
+    grouped by mechanism (capped rate sweep, type mix, counter-leakage ablation, uncapped rate).
+    """
+    setup_slide_style()
+    exps = m1_data["experiments"]
+    labels = [e["label"] for e in exps]
+    tx_counts = [e["transactions"] for e in exps]
+    ratios = [e["illicit_ratio_pct"] for e in exps]
+    notes = [
+        f"{n:,} tx  |  illicit {r:.2f}%"
+        + ("  (Transfer fraud 0.87% -> 0.41%)" if "more_transfers" in e["run_id"] else "")
+        for e, n, r in zip(exps, tx_counts, ratios)
+    ]
+
+    color_map = []
+    for e in exps:
+        rid = e["run_id"]
+        if "more_transfers" in rid:
+            color_map.append(C_TEAL)
+        elif "no_counter_leakage" in rid:
+            color_map.append(C_ORANGE)
+        elif "nocap" in rid:
+            color_map.append(C_PURPLE)
+        else:
+            color_map.append(C_BLUE)
+
+    fig, ax = plt.subplots(figsize=(11.4, 4.5))
+    ys = np.arange(len(exps))[::-1]
+    ax.barh(ys, tx_counts, height=0.60, color=color_map, alpha=0.90)
+    for y, n, note in zip(ys, tx_counts, notes):
+        ax.text(n + 22_000, y, note, va="center", fontsize=9.8, color="#191919")
+
+    ax.set_yticks(ys)
+    ax.set_yticklabels(labels, fontsize=10.2, color="#191919")
+    ax.set_xlim(0, 2_120_000)
+    ax.set_xticks([])
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.tick_params(left=False)
+    ax.set_title(
+        "Transaction Rate Only Scales Volume Once the Fraud-Ratio Cap Is Turned Off",
+        loc="left",
+        fontsize=13.2,
+        fontweight="bold",
+        x=-0.34,
+    )
+    fig.tight_layout()
+    if save_path:
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path)
+    return fig
+
+
+def load_m2_results(
+    path: str | Path = REPO_ROOT / "docs" / "project3" / "m2_results.json",
+    live_summary_csv: str | Path = REPO_ROOT / "outputs" / "m2" / "summary" / "combined_summary.csv",
+) -> dict[str, Any]:
+    """Load verified Member 2 experiment tables (with optional live combined_summary.csv path note)."""
+    with open(path, "r") as f:
+        data = json.load(f)
+    csv_path = Path(live_summary_csv)
+    data["live_summary_csv_exists"] = csv_path.exists()
+    return data
+
+
+def plot_m2_sweep_overview(
+    m2_data: dict[str, Any],
+    save_path: str | Path | None = None,
+) -> plt.Figure:
+    """Plot a crisp 2x2 summary of Member 2's E2, E3, E4b, and Fix A/B experiments."""
+    setup_slide_style()
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(13.2, 8.2))
+    fig.suptitle(
+        "Member 2 Experimental Suite: Illicit Share, Layering Scope, Homophily & Wrapper Audit",
+        fontsize=14.0,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # (a) E2: Requested patterns vs realized share (target vs no-target)
+    e2 = pd.DataFrame(m2_data["e2"])
+    nt = e2[e2["mode"] == "no_target"]
+    tg = e2[e2["mode"] == "target_0.0005"]
+    ax1.plot(nt["requested_patterns"], nt["illicit_share_pct"], "o-", color=C_BLUE, lw=2.0, label="No target")
+    ax1.plot(tg["requested_patterns"], tg["illicit_share_pct"], "s-", color=C_ORANGE, lw=2.0, label="Target 0.05%")
+    ax1.axhline(0.05, color=C_GREY, ls="--", lw=1.2, label="Configured 0.05% target")
+    ax1.set_title("(a) E2 (2k): Target Missed (~2x) Due to Unfilled Budget")
+    ax1.set_xlabel("Requested AML Patterns")
+    ax1.set_ylabel("Illicit Transaction Share (%)")
+    ax1.legend(frameon=False, fontsize=9)
+    ax1.grid(True, alpha=0.2)
+
+    # (b) E3: Layering mean yielded tx per instance across typologies
+    e3_map = {r["run"]: r for r in m2_data["e3"]}
+    typs = [
+        ("RepeatedOverseasTransfers", "Overseas"),
+        ("RapidFundMovement", "Rapid"),
+        ("FrontBusinessActivity", "Front Biz"),
+        ("UTurnTransactions", "U-Turn"),
+        ("SynchronisedTransactions", "Synchronised"),
+    ]
+    x = np.arange(len(typs))
+    w = 0.26
+    for i, (rkey, lbl, col) in enumerate([
+        ("m2_e3_off", "Layering Off", C_BLUE),
+        ("m2_e3_default", "Default (2-5 hops)", C_ORANGE),
+        ("m2_e3_deep", "Deep (4-8 hops)", C_TEAL),
+    ]):
+        vals = [e3_map[rkey]["mean_tx"][t] for t, _ in typs]
+        ax2.bar(x + (i - 1) * w, vals, width=w, color=col, label=lbl)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([s for _, s in typs], fontsize=9.2)
+    ax2.set_ylabel("Mean Yielded Tx / Instance")
+    ax2.set_title("(b) E3 (2k): Extra Layering Affects 3 of 5 Typologies")
+    ax2.legend(frameon=False, fontsize=9)
+    ax2.grid(True, axis="y", alpha=0.2)
+
+    # (c) E4b: Controlled 2x3 homophily factorial
+    e4b = pd.DataFrame(m2_data["e4b"])
+    ratios_lbl = ["15%", "40%", "80%"]
+    xr = np.arange(3)
+    wr = 0.32
+    ci0 = e4b[~e4b["clustered_intermediaries"]]["node_homophily_fraud"].values
+    ci1 = e4b[e4b["clustered_intermediaries"]]["node_homophily_fraud"].values
+    ax3.bar(xr - wr / 2, ci0, width=wr, color=C_BLUE, label="Random intermediaries")
+    ax3.bar(xr + wr / 2, ci1, width=wr, color=C_TEAL, label="Clustered intermediaries")
+    ax3.set_xticks(xr)
+    ax3.set_xticklabels([f"High-risk pool {r}" for r in ratios_lbl], fontsize=9.5)
+    ax3.set_ylabel("Node-Label Fraud Homophily")
+    ax3.set_title("(c) E4b (2k): Clustered Intermediaries Lower Node Homophily")
+    ax3.legend(frameon=False, fontsize=9)
+    ax3.grid(True, axis="y", alpha=0.2)
+
+    # (d) Fix A/B: Fraud-node % vs Tx fraud share
+    fix = pd.DataFrame(m2_data["fix_ab"])
+    fx_names = ["Original", "Multigraph", "Label Rule", "Risk Base", "FBA Cycles", "Age Clust.", "All Fixes"]
+    xf = np.arange(len(fix))
+    cols_f = [C_BLUE] + [C_ORANGE] * (len(fix) - 1)
+    ax4.bar(xf, fix["graph_fraud_node_pct"], color=cols_f, alpha=0.88)
+    for xi, val in zip(xf, fix["graph_fraud_node_pct"]):
+        ax4.text(xi, val + 0.35, f"{val:.1f}%", ha="center", va="bottom", fontsize=8.5)
+    ax4.set_xticks(xf)
+    ax4.set_xticklabels(fx_names, rotation=20, ha="right", fontsize=8.8)
+    ax4.set_ylim(0, 20.5)
+    ax4.set_ylabel("Fraud-Labelled Graph Nodes (%)")
+    ax4.set_title("(d) Wrapper Fixes (8k LI): Label Rule Drops Fraud Nodes 15.3% -> 4.4%")
+    ax4.grid(True, axis="y", alpha=0.2)
+
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    if save_path:
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path)
+    return fig

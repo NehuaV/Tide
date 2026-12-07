@@ -261,3 +261,58 @@ Canonical Architecture & Experimental Decision Records (ADR format) per `AGENTS.
 - **Decision:** Render E4 and E4b in separate, explicitly labelled columns, each with separate axes for node and edge measures, and include a caption directing comparisons within each scale. The two columns have independent axis scales.
 - **Alternatives Considered & Why Rejected:** Placing both families on the same axis invites an unsupported interpretation of the large cross-scale difference as an effect of risk selection or clustering.
 - **Downstream Impact:** `experiments/m2_homophily_figure.py`, `plots/m2_homophily.pdf`, and the Member 2 figure registry.
+
+---
+
+## DEC-101: Member 1 Parameter Sensitivity Grid (`configs/m1_exp_A..G.yaml`)
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 1 / Legitimate Behavior & Calibration
+- **Status:** Accepted
+- **Context:** To isolate how Tide's normal-activity parameters affect transaction volume, type shares, structuring overlap, and illicit ratios without confounding scale effects (`configs/graph.yaml:19-178`).
+- **Decision:** Run 7 single-factor configs at `1,000` individuals (`22` illicit patterns, `seed=42`, `365` days) varying: (`A`) baseline `rate=2, cap=0.0005`; (`B`) `rate=1`; (`C`) `rate=4`; (`D`) `randomPayments` transfer probability `0.20 -> 0.45` (`payment 0.45 -> 0.20`); (`E`) all 7 counter-leakage pattern weights `-> 0.0`; (`F`) `target_fraud_ratio: null, rate=1`; (`G`) `target_fraud_ratio: null, rate=2`.
+- **Alternatives Considered & Why Rejected:** Running all 7 ablations at `8,000` individuals (~3 min + ~1.6 GB each) adds redundant compute/disk cost while delivering identical directional findings as `1,000`-individual controlled runs.
+- **Downstream Impact:** Logged as `RUN-101` (`docs/project3/m1_results.json`), plotted in `plots/m1_experiments.pdf`, and integrated into `notebooks/analysis.ipynb` and Slides 3–5 / Backup A.
+
+---
+
+## DEC-102: Standardizing Member 1 Upload Artifacts to Repository & `AGENTS.md` Conventions
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 3 / Repository Organization & Cross-Team Integration
+- **Status:** Accepted
+- **Context:** Commit `d0347981e2b6f020da2455ddcd2f3f50bbed68d9` uploaded Member 1's configs (`configs/exp_*`), scripts (`experiments/analyze_amounts.py`, `plot_member1.py`, `run_experiments.sh`), summaries (`runs/exp_*/summary.txt`), and `.gitignore`-excluded PNGs (`plots/member1_*.png`) without `m1_` naming, `RESULTS_LOG.md`/`DECISIONS.md` entries, or vector PDF figures required by `AGENTS.md` §2–4.
+- **Decision:**
+  1. Renamed Member 1 configs to `configs/m1_exp_*.yaml` (`m1_` prefix matching `m2_` and `m3_`).
+  2. Preserved all 7 run summaries in git-tracked `docs/project3/m1_results.json` and `RESULTS_LOG.md` (`RUN-101`), removing the non-standard `runs/` tree.
+  3. Replaced ad-hoc scripts with `experiments/m1_analyze_amounts.py`, `experiments/m1_generate_plots.py`, and `experiments/m1_run_all.sh` (writing to `outputs/m1/<run>/`), sharing helpers in `notebooks/analysis_utils.py`.
+  4. Converted Member 1's figures to Okabe-Ito vector PDFs (`plots/m1_amount_distributions.pdf`, `plots/m1_experiments.pdf`) and removed the deprecated `.png` files.
+- **Alternatives Considered & Why Rejected:** Leaving mixed naming (`exp_*`, `runs/`, `.png` alongside `m2_*`, `outputs/`, `.pdf`) creates `.gitignore` confusion and code duplication in the unified notebook.
+- **Downstream Impact:** All 3 members follow consistent `m{1,2,3}_*` conventions, git-tracked JSON ledgers, and vector PDFs.
+
+---
+
+## DEC-010: Unified Team Analysis Notebook & Final Merged Beamer Presentation (`slides/final_presentation.pdf`)
+- **Date:** 2026-12-07
+- **Owner / Area:** Shared / Notebook & Merged Slide Deck
+- **Status:** Accepted (extends `DEC-005`, `DEC-008`, `DEC-009`)
+- **Context:** With all three members' analyses and datasets complete ahead of the Tue Dec 8 rehearsal and Thu Dec 10 13:00 iCorsi deadline (`AGENTS.md` §1), we needed a single executable analysis notebook and a unified 15-minute (+ 10-minute Q&A) slide deck free of cross-member contradictions.
+- **Decision:**
+  1. Consolidated Member 1 (`m1_results.json`), Member 2 (`m2_results.json`, plus 5-pattern visualizers), and Member 3 (`outputs/baseline_li/`, `profiling_results.json`, `optimization_benchmark_8k.json`) into one end-to-end executable `notebooks/analysis.ipynb` powered by `notebooks/analysis_utils.py`.
+  2. Added `experiments/m2_slide_pattern_figure.py` (`plots/slide_m2_patterns.pdf`) for a crisp 16:9 1×5 topology overview without touching `experiments/m2_pattern_figure.py` or `plots/m2_patterns.pdf`.
+  3. Built `slides/final_presentation.tex` → `slides/final_presentation.pdf` (23 PDF pages: Title + 16 main slides split 5 M1 + 5 M2 + 6 M3/Closing + 6 Q&A backups across all 3 members) and `slides/final_script.md` (~14m 15s rehearsal target).
+  4. Applied a **de-cluttering & assertion-evidence storytelling pass**: framed the deck around one unifying question (*"Can We Trust Fraud Models Evaluated on Tide?"*), structured the 3 speakers as Acts I–III anchored on 3 concrete code-audit surprises (`#1` rate masked by cap, `#2` 53% unfilled budget doubling target fraud rate, `#3` 1-in-5 edge overwrites & 8 GB laptop swap artifact), converted all 16 main slide titles to takeaway headlines, cut on-slide text ~40% using stat pills & larger plots, and achieved zero `Overfull \hbox`/`\vbox` warnings across all 22 content/backup slides.
+- **Alternatives Considered & Why Rejected:** Merging three separate PDFs with mismatched layouts, fonts, or contradictory claims (rejected in favor of a single visually verified Metropolis + Okabe-Ito deck).
+- **Downstream Impact:** Ready for Dec 8 team rehearsal and Dec 9 iCorsi `.zip` packaging (`RUN-012`).
+
+---
+
+## DEC-011: Story-First 13-Slide Presentation (`slides/presentation.{tex,pdf}`), Storytelling Plan & Script
+- **Date:** 2026-12-07
+- **Owner / Area:** Shared / Story-First 15-Minute Presentation
+- **Status:** Accepted (refines `DEC-010` while keeping `slides/final_presentation.*` intact)
+- **Context:** To maximize pacing comfort and visual breathing room inside the **15:00 maximum** (`DAFD_Project_3 (1).pdf` §2), the 16-slide deck can be tightened around one continuous detective narrative (`SCQA`) without rushing or crowding slides.
+- **Decision:**
+  1. Created `slides/storytelling_plan.md` mapping the 3-Act story spine (*Act I: Normal World* → *Act II: Hidden Crime* → *Act III: Under the Hood*), causal breadcrumbs (*Clue #1* fixed budget slices → *Surprise #2* `2×` fraud rate; *Clue #2* `3.5×` node-label inflation → `$O(N^2)$` camouflage trap), and equal speaker pacing totaling **14m 15s** (`4:40` M1 + `4:45` M2 + `4:50` M3).
+  2. Made targeted editorial cuts from 16 → **13 main slides** (+ Title + **7 Q&A Backups A–G** = 21 pages): folded Calibration Verdict into Slides 2–3, moved confounded homophily (`Backup C`), dense E6 pass-rate table (`Backup D`), `1.85×` optimization waterfall (`Backup E`), collision/shuffle ablation (`Backup F`), and 40-byte struct/Amdahl analysis (`Backup G`) to the Appendix.
+  3. Created `slides/presentation.tex` → `slides/presentation.pdf` (compiled cleanly with **0 errors, 0 Overfull warnings** across all 20 content/backup slides; all 21 pages visually verified) and synced `slides/presentation_script.md` with exact timestamps, visual cues, and a Q&A Backup cheat sheet.
+- **Alternatives Considered & Why Rejected:** Overwriting `slides/final_presentation.tex` or compressing 16+ slides into a frantic 15-minute pace. Keeping `presentation.*` cleanly alongside lets the team rehearse and pick the tighter 13-slide cut for delivery.
+- **Downstream Impact:** Primary candidate for Tue Dec 8 rehearsal and `slides.pdf` in the Dec 9 iCorsi `.zip` upload.

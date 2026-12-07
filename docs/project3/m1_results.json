@@ -1,0 +1,531 @@
+{
+  "meta": {
+    "source_commit": "d0347981e2b6f020da2455ddcd2f3f50bbed68d9",
+    "owner": "Member 1",
+    "individuals": 1000,
+    "num_illicit_patterns": 22,
+    "random_seed": 42,
+    "time_span_days": 365,
+    "currency_conversion_enabled": false
+  },
+  "experiments": [
+    {
+      "run_id": "m1_exp_A_baseline",
+      "legacy_name": "exp_A_baseline",
+      "label": "A: Baseline (1k, rate 2, cap 0.05%)",
+      "config": "configs/m1_exp_A_baseline.yaml",
+      "override": "1,000 individuals, 22 patterns, rate=2, target_fraud_ratio=0.0005, seed=42",
+      "transactions": 782990,
+      "fraudulent": 809,
+      "illicit_ratio_pct": 0.1033,
+      "imbalance_ratio": 967,
+      "by_type": {
+        "Payment": {
+          "count": 550490,
+          "share_pct": 70.3,
+          "median": 46.0,
+          "mean": 210.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 90072,
+          "share_pct": 11.5,
+          "median": 213.0,
+          "mean": 1832.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 0.874
+        },
+        "Deposit": {
+          "count": 81212,
+          "share_pct": 10.4,
+          "median": 220.0,
+          "mean": 987.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.022
+        },
+        "Withdrawal": {
+          "count": 61216,
+          "share_pct": 7.8,
+          "median": 130.0,
+          "mean": 549.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.007
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 29.0,
+        "GBP": 10.8,
+        "CHF": 8.6,
+        "USD": 6.6,
+        "HKD": 5.2,
+        "JPY": 4.9,
+        "VUV": 4.7,
+        "XCD": 4.5
+      },
+      "legit_deposit_structuring_pct": 5.08,
+      "structuring_band_deposits": 4138,
+      "structuring_band_fraud_pct": 0.27
+    },
+    {
+      "run_id": "m1_exp_B_rate_half",
+      "legacy_name": "exp_B_rate_half",
+      "label": "B: Rate halved (rate 1, cap 0.05%)",
+      "config": "configs/m1_exp_B_rate_half.yaml",
+      "override": "per_account_per_day: 1 (with target_fraud_ratio=0.0005 active)",
+      "transactions": 784569,
+      "fraudulent": 794,
+      "illicit_ratio_pct": 0.1012,
+      "imbalance_ratio": 987,
+      "by_type": {
+        "Payment": {
+          "count": 551646,
+          "share_pct": 70.3,
+          "median": 46.0,
+          "mean": 214.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 90194,
+          "share_pct": 11.5,
+          "median": 213.0,
+          "mean": 1816.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 0.855
+        },
+        "Deposit": {
+          "count": 81574,
+          "share_pct": 10.4,
+          "median": 220.0,
+          "mean": 983.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.022
+        },
+        "Withdrawal": {
+          "count": 61155,
+          "share_pct": 7.8,
+          "median": 130.0,
+          "mean": 540.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.008
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 29.3,
+        "GBP": 10.5,
+        "CHF": 8.6,
+        "USD": 6.7,
+        "VUV": 4.9,
+        "HKD": 4.9,
+        "JPY": 4.7,
+        "XCD": 4.5
+      },
+      "legit_deposit_structuring_pct": 5.04,
+      "structuring_band_deposits": 4119,
+      "structuring_band_fraud_pct": 0.22
+    },
+    {
+      "run_id": "m1_exp_C_rate_double",
+      "legacy_name": "exp_C_rate_double",
+      "label": "C: Rate doubled (rate 4, cap 0.05%)",
+      "config": "configs/m1_exp_C_rate_double.yaml",
+      "override": "per_account_per_day: 4 (with target_fraud_ratio=0.0005 active)",
+      "transactions": 782766,
+      "fraudulent": 827,
+      "illicit_ratio_pct": 0.1057,
+      "imbalance_ratio": 946,
+      "by_type": {
+        "Payment": {
+          "count": 549961,
+          "share_pct": 70.3,
+          "median": 46.0,
+          "mean": 220.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 90198,
+          "share_pct": 11.5,
+          "median": 212.0,
+          "mean": 1857.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 0.876
+        },
+        "Deposit": {
+          "count": 81379,
+          "share_pct": 10.4,
+          "median": 220.0,
+          "mean": 991.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.032
+        },
+        "Withdrawal": {
+          "count": 61228,
+          "share_pct": 7.8,
+          "median": 130.0,
+          "mean": 543.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.018
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 28.9,
+        "GBP": 11.1,
+        "CHF": 8.1,
+        "USD": 6.9,
+        "HKD": 5.4,
+        "VUV": 5.0,
+        "JPY": 4.9,
+        "XCD": 4.4
+      },
+      "legit_deposit_structuring_pct": 5.1,
+      "structuring_band_deposits": 4158,
+      "structuring_band_fraud_pct": 0.24
+    },
+    {
+      "run_id": "m1_exp_D_more_transfers",
+      "legacy_name": "exp_D_more_transfers",
+      "label": "D: More transfers (0.20->0.45)",
+      "config": "configs/m1_exp_D_more_transfers.yaml",
+      "override": "randomPayments transfer prob 0.20->0.45, payment prob 0.45->0.20",
+      "transactions": 782994,
+      "fraudulent": 809,
+      "illicit_ratio_pct": 0.1033,
+      "imbalance_ratio": 967,
+      "by_type": {
+        "Payment": {
+          "count": 450559,
+          "share_pct": 57.5,
+          "median": 45.0,
+          "mean": 182.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 190006,
+          "share_pct": 24.3,
+          "median": 239.0,
+          "mean": 1904.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 0.414
+        },
+        "Deposit": {
+          "count": 81212,
+          "share_pct": 10.4,
+          "median": 220.0,
+          "mean": 987.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.022
+        },
+        "Withdrawal": {
+          "count": 61217,
+          "share_pct": 7.8,
+          "median": 130.0,
+          "mean": 544.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.007
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 29.0,
+        "GBP": 10.8,
+        "CHF": 8.6,
+        "USD": 6.6,
+        "HKD": 5.2,
+        "JPY": 4.9,
+        "VUV": 4.7,
+        "XCD": 4.5
+      },
+      "legit_deposit_structuring_pct": 5.08,
+      "structuring_band_deposits": 4138,
+      "structuring_band_fraud_pct": 0.27
+    },
+    {
+      "run_id": "m1_exp_E_no_counter_leakage",
+      "legacy_name": "exp_E_no_counter_leakage",
+      "label": "E: No counter-leakage (7 weights=0)",
+      "config": "configs/m1_exp_E_no_counter_leakage.yaml",
+      "override": "all 7 counter-leakage pattern weights set to 0.0",
+      "transactions": 1262863,
+      "fraudulent": 676,
+      "illicit_ratio_pct": 0.0535,
+      "imbalance_ratio": 1867,
+      "by_type": {
+        "Payment": {
+          "count": 916010,
+          "share_pct": 72.5,
+          "median": 45.0,
+          "mean": 191.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 126381,
+          "share_pct": 10.0,
+          "median": 266.0,
+          "mean": 2022.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 0.527
+        },
+        "Deposit": {
+          "count": 126079,
+          "share_pct": 10.0,
+          "median": 220.0,
+          "mean": 968.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.007
+        },
+        "Withdrawal": {
+          "count": 94393,
+          "share_pct": 7.5,
+          "median": 130.0,
+          "mean": 561.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.001
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 29.0,
+        "GBP": 10.7,
+        "CHF": 8.7,
+        "USD": 6.7,
+        "HKD": 4.9,
+        "VUV": 4.9,
+        "JPY": 4.9,
+        "XCD": 4.4
+      },
+      "legit_deposit_structuring_pct": 4.83,
+      "structuring_band_deposits": 6101,
+      "structuring_band_fraud_pct": 0.11
+    },
+    {
+      "run_id": "m1_exp_F_nocap_rate1",
+      "legacy_name": "exp_F_nocap_rate1",
+      "label": "F: Fraud-ratio cap OFF, rate 1",
+      "config": "configs/m1_exp_F_nocap_rate1.yaml",
+      "override": "target_fraud_ratio: null, per_account_per_day: 1",
+      "transactions": 481484,
+      "fraudulent": 892,
+      "illicit_ratio_pct": 0.1853,
+      "imbalance_ratio": 539,
+      "by_type": {
+        "Payment": {
+          "count": 332651,
+          "share_pct": 69.1,
+          "median": 46.0,
+          "mean": 233.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 60111,
+          "share_pct": 12.5,
+          "median": 184.0,
+          "mean": 1742.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 1.432
+        },
+        "Deposit": {
+          "count": 50437,
+          "share_pct": 10.5,
+          "median": 220.0,
+          "mean": 983.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.05
+        },
+        "Withdrawal": {
+          "count": 38285,
+          "share_pct": 8.0,
+          "median": 130.0,
+          "mean": 536.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.016
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 29.0,
+        "GBP": 10.5,
+        "CHF": 8.5,
+        "USD": 6.7,
+        "HKD": 5.2,
+        "VUV": 4.8,
+        "JPY": 4.7,
+        "XCD": 4.6
+      },
+      "legit_deposit_structuring_pct": 5.01,
+      "structuring_band_deposits": 2536,
+      "structuring_band_fraud_pct": 0.39
+    },
+    {
+      "run_id": "m1_exp_G_nocap_rate2",
+      "legacy_name": "exp_G_nocap_rate2",
+      "label": "G: Fraud-ratio cap OFF, rate 2",
+      "config": "configs/m1_exp_G_nocap_rate2.yaml",
+      "override": "target_fraud_ratio: null, per_account_per_day: 2",
+      "transactions": 838490,
+      "fraudulent": 786,
+      "illicit_ratio_pct": 0.0937,
+      "imbalance_ratio": 1066,
+      "by_type": {
+        "Payment": {
+          "count": 590378,
+          "share_pct": 70.4,
+          "median": 46.0,
+          "mean": 207.0,
+          "paper_share_pct": 68,
+          "paper_median": 46,
+          "paper_mean": 218,
+          "theory_median": 45,
+          "theory_mean": 92,
+          "fraud_rate_pct": 0.0
+        },
+        "Transfer": {
+          "count": 96311,
+          "share_pct": 11.5,
+          "median": 216.0,
+          "mean": 1832.0,
+          "paper_share_pct": 12,
+          "paper_median": 221,
+          "paper_mean": 1863,
+          "theory_median": 245,
+          "theory_mean": 1808,
+          "fraud_rate_pct": 0.803
+        },
+        "Deposit": {
+          "count": 86706,
+          "share_pct": 10.3,
+          "median": 220.0,
+          "mean": 971.0,
+          "paper_share_pct": 11,
+          "paper_median": 220,
+          "paper_mean": 977,
+          "theory_median": 200,
+          "theory_mean": 617,
+          "fraud_rate_pct": 0.012
+        },
+        "Withdrawal": {
+          "count": 65095,
+          "share_pct": 7.8,
+          "median": 130.0,
+          "mean": 543.0,
+          "paper_share_pct": 8,
+          "paper_median": 130,
+          "paper_mean": 546,
+          "theory_median": 122,
+          "theory_mean": 182,
+          "fraud_rate_pct": 0.005
+        }
+      },
+      "top_currencies_pct": {
+        "EUR": 28.9,
+        "GBP": 10.7,
+        "CHF": 8.6,
+        "USD": 6.7,
+        "HKD": 5.2,
+        "JPY": 4.9,
+        "VUV": 4.7,
+        "XCD": 4.5
+      },
+      "legit_deposit_structuring_pct": 4.98,
+      "structuring_band_deposits": 4322,
+      "structuring_band_fraud_pct": 0.16
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "meta": {
+    "source_commit": "6a8183fbc21e8909b9ea63c7617433ac11d703f8",
+    "owner": "Member 2",
+    "random_seed": 42,
+    "currency_conversion_enabled": false,
+    "note": "Headline numbers are from original Tide via experiments/m2_run.py (annotation only). Patched comparisons are explicitly labelled."
+  },
+  "e1": [
+    {
+      "run": "m2_e1_li",
+      "variant": "original",
+      "individuals": 8000,
+      "patterns": 180,
+      "target_pct": 0.05,
+      "paper_table6_pct": 0.1,
+      "transactions": 6385895,
+      "fraud_tx": 6484,
+      "fraud_yielded": 7682,
+      "fraud_nodes": 5591,
+      "exported_nodes": 36629,
+      "illicit_share_pct": 0.101536,
+      "imbalance": 983.87,
+      "budget": 15356318,
+      "surviving_background": 6379411,
+      "node_homophily_fraud": 0.173928,
+      "edge_homophily_class1": 0.002617,
+      "seconds": 138.12,
+      "patched_all_fixes_share_pct": 0.110366
+    },
+    {
+      "run": "m2_e1_hi",
+      "variant": "original",
+      "individuals": 8000,
+      "patterns": 320,
+      "target_pct": 0.09,
+      "paper_table6_pct": 0.19,
+      "transactions": 6744797,
+      "fraud_tx": 12463,
+      "fraud_yielded": 14638,
+      "fraud_nodes": 9670,
+      "exported_nodes": 36629,
+      "illicit_share_pct": 0.18478,
+      "imbalance": 540.19,
+      "budget": 16249806,
+      "surviving_background": 6732334,
+      "node_homophily_fraud": 0.289782,
+      "edge_homophily_class1": 0.004115,
+      "seconds": 150.79,
+      "patched_all_fixes_share_pct": 0.174346
+    }
+  ],
+  "e2": [
+    {
+      "run": "m2_e2_fixed_45",
+      "mode": "no_target",
+      "requested_patterns": 45,
+      "transactions": 1913047,
+      "fraud_tx": 1630,
+      "fraud_yielded": 2203,
+      "illicit_share_pct": 0.0852,
+      "imbalance": 1172.65,
+      "budget": null,
+      "surviving_background": 1911417,
+      "seconds": 34.97
+    },
+    {
+      "run": "m2_e2_fixed_90",
+      "mode": "no_target",
+      "requested_patterns": 90,
+      "transactions": 1914021,
+      "fraud_tx": 3513,
+      "fraud_yielded": 4454,
+      "illicit_share_pct": 0.18354,
+      "imbalance": 543.84,
+      "budget": null,
+      "surviving_background": 1910508,
+      "seconds": 35.61
+    },
+    {
+      "run": "m2_e2_fixed_180",
+      "mode": "no_target",
+      "requested_patterns": 180,
+      "transactions": 1935981,
+      "fraud_tx": 7335,
+      "fraud_yielded": 8993,
+      "illicit_share_pct": 0.37888,
+      "imbalance": 262.94,
+      "budget": null,
+      "surviving_background": 1928646,
+      "seconds": 36.82
+    },
+    {
+      "run": "m2_e2_fixed_320",
+      "mode": "no_target",
+      "requested_patterns": 320,
+      "transactions": 1949439,
+      "fraud_tx": 12710,
+      "fraud_yielded": 15198,
+      "illicit_share_pct": 0.65198,
+      "imbalance": 152.38,
+      "budget": null,
+      "surviving_background": 1936729,
+      "seconds": 37.48
+    },
+    {
+      "run": "m2_e2_target_45",
+      "mode": "target_0.0005",
+      "requested_patterns": 45,
+      "transactions": 1691574,
+      "fraud_tx": 1650,
+      "fraud_yielded": 2203,
+      "illicit_share_pct": 0.09754,
+      "imbalance": 1024.2,
+      "budget": 4403797,
+      "surviving_background": 1689924,
+      "seconds": 31.66
+    },
+    {
+      "run": "m2_e2_target_90",
+      "mode": "target_0.0005",
+      "requested_patterns": 90,
+      "transactions": 3085566,
+      "fraud_tx": 3298,
+      "fraud_yielded": 4454,
+      "illicit_share_pct": 0.10688,
+      "imbalance": 934.59,
+      "budget": 8903546,
+      "surviving_background": 3082268,
+      "seconds": 57.61
+    },
+    {
+      "run": "m2_e2_target_180",
+      "mode": "target_0.0005",
+      "requested_patterns": 180,
+      "transactions": 5403317,
+      "fraud_tx": 6399,
+      "fraud_yielded": 8993,
+      "illicit_share_pct": 0.11843,
+      "imbalance": 843.4,
+      "budget": 17977007,
+      "surviving_background": 5396918,
+      "seconds": 105.92
+    },
+    {
+      "run": "m2_e2_target_320",
+      "mode": "target_0.0005",
+      "requested_patterns": 320,
+      "transactions": 7421095,
+      "fraud_tx": 10241,
+      "fraud_yielded": 15198,
+      "illicit_share_pct": 0.138,
+      "imbalance": 723.65,
+      "budget": 30380802,
+      "surviving_background": 7410854,
+      "seconds": 152.22
+    }
+  ],
+  "e3": [
+    {
+      "run": "m2_e3_off",
+      "setting": "Layering Off (no target)",
+      "transactions": 1804562,
+      "fraud_tx": 1268,
+      "fraud_yielded": 3421,
+      "illicit_share_pct": 0.07027,
+      "imbalance": 1422.16,
+      "budget": null,
+      "seconds": 34.99,
+      "mean_tx": {
+        "RepeatedOverseasTransfers": 22.23,
+        "RapidFundMovement": 23.51,
+        "FrontBusinessActivity": 21.07,
+        "UTurnTransactions": 6.73,
+        "SynchronisedTransactions": 17.9
+      }
+    },
+    {
+      "run": "m2_e3_default",
+      "setting": "Default 2-5 hops (no target)",
+      "transactions": 1935981,
+      "fraud_tx": 7335,
+      "fraud_yielded": 8993,
+      "illicit_share_pct": 0.37888,
+      "imbalance": 262.94,
+      "budget": null,
+      "seconds": 36.79,
+      "mean_tx": {
+        "RepeatedOverseasTransfers": 84.51,
+        "RapidFundMovement": 78.7,
+        "FrontBusinessActivity": 56.41,
+        "UTurnTransactions": 7.0,
+        "SynchronisedTransactions": 15.32
+      }
+    },
+    {
+      "run": "m2_e3_deep",
+      "setting": "Deep 4-8 hops (no target)",
+      "transactions": 1944918,
+      "fraud_tx": 11018,
+      "fraud_yielded": 12696,
+      "illicit_share_pct": 0.5665,
+      "imbalance": 175.52,
+      "budget": null,
+      "seconds": 36.16,
+      "mean_tx": {
+        "RepeatedOverseasTransfers": 135.23,
+        "RapidFundMovement": 110.97,
+        "FrontBusinessActivity": 73.9,
+        "UTurnTransactions": 6.88,
+        "SynchronisedTransactions": 15.8
+      }
+    },
+    {
+      "run": "m2_e3_target_off",
+      "setting": "Layering Off (target 0.05%)",
+      "transactions": 2349287,
+      "fraud_tx": 1192,
+      "fraud_yielded": 3421,
+      "illicit_share_pct": 0.05074,
+      "imbalance": 1969.88,
+      "budget": 6838579,
+      "seconds": 44.32
+    },
+    {
+      "run": "m2_e3_target_on",
+      "setting": "Default 2-5 hops (target 0.05%)",
+      "transactions": 5403317,
+      "fraud_tx": 6399,
+      "fraud_yielded": 8993,
+      "illicit_share_pct": 0.11843,
+      "imbalance": 843.4,
+      "budget": 17977007,
+      "seconds": 106.23
+    }
+  ],
+  "e4": [
+    {
+      "run": "m2_e4_low",
+      "individuals": 8000,
+      "patterns": 70,
+      "transactions": 5589228,
+      "fraud_tx": 3596,
+      "fraud_yielded": 4066,
+      "fraud_nodes": 3375,
+      "illicit_share_pct": 0.06434,
+      "node_homophily_fraud": 0.109037,
+      "edge_homophily_class1": 0.001677,
+      "high_risk_score_cluster": 6125,
+      "seconds": 123.17
+    },
+    {
+      "run": "m2_e4_high",
+      "individuals": 8000,
+      "patterns": 70,
+      "transactions": 3038166,
+      "fraud_tx": 2500,
+      "fraud_yielded": 2830,
+      "fraud_nodes": 2193,
+      "illicit_share_pct": 0.08229,
+      "node_homophily_fraud": 0.049169,
+      "edge_homophily_class1": 0.007299,
+      "high_risk_score_cluster": 0,
+      "seconds": 60.63
+    }
+  ],
+  "e4b": [
+    {
+      "run": "m2_e4b_r15_ci0",
+      "high_risk_ratio": 0.15,
+      "clustered_intermediaries": false,
+      "transactions": 5177315,
+      "fraud_tx": 5967,
+      "fraud_nodes": 4321,
+      "illicit_share_pct": 0.11525,
+      "node_homophily_fraud": 0.535565,
+      "edge_homophily_class1": 0.001869,
+      "seconds": 101.03
+    },
+    {
+      "run": "m2_e4b_r15_ci1",
+      "high_risk_ratio": 0.15,
+      "clustered_intermediaries": true,
+      "transactions": 5002259,
+      "fraud_tx": 5625,
+      "fraud_nodes": 3860,
+      "illicit_share_pct": 0.11245,
+      "node_homophily_fraud": 0.472818,
+      "edge_homophily_class1": 0.001881,
+      "seconds": 99.16
+    },
+    {
+      "run": "m2_e4b_r40_ci0",
+      "high_risk_ratio": 0.4,
+      "clustered_intermediaries": false,
+      "transactions": 5403317,
+      "fraud_tx": 6399,
+      "fraud_nodes": 4493,
+      "illicit_share_pct": 0.11843,
+      "node_homophily_fraud": 0.567848,
+      "edge_homophily_class1": 0.001959,
+      "seconds": 106.37
+    },
+    {
+      "run": "m2_e4b_r40_ci1",
+      "high_risk_ratio": 0.4,
+      "clustered_intermediaries": true,
+      "transactions": 5115342,
+      "fraud_tx": 5774,
+      "fraud_nodes": 3894,
+      "illicit_share_pct": 0.11288,
+      "node_homophily_fraud": 0.47112,
+      "edge_homophily_class1": 0.001927,
+      "seconds": 99.92
+    },
+    {
+      "run": "m2_e4b_r80_ci0",
+      "high_risk_ratio": 0.8,
+      "clustered_intermediaries": false,
+      "transactions": 5074859,
+      "fraud_tx": 5817,
+      "fraud_nodes": 4254,
+      "illicit_share_pct": 0.11462,
+      "node_homophily_fraud": 0.525829,
+      "edge_homophily_class1": 0.001756,
+      "seconds": 100.77
+    },
+    {
+      "run": "m2_e4b_r80_ci1",
+      "high_risk_ratio": 0.8,
+      "clustered_intermediaries": true,
+      "transactions": 5186543,
+      "fraud_tx": 5844,
+      "fraud_nodes": 3808,
+      "illicit_share_pct": 0.11268,
+      "node_homophily_fraud": 0.460934,
+      "edge_homophily_class1": 0.002056,
+      "seconds": 103.4
+    }
+  ],
+  "fix_ab": [
+    {
+      "run": "Original LI (RUN-203)",
+      "variant": "original",
+      "transactions": 6385895,
+      "fraud_tx": 6484,
+      "fraud_yielded": 7682,
+      "illicit_share_pct": 0.10154,
+      "imbalance": 983.87,
+      "exported_fraud_nodes": 5591,
+      "graph_fraud_node_pct": 15.2539,
+      "node_homophily_fraud": 0.173928,
+      "edge_homophily_class1": 0.002617,
+      "seconds": 138.12
+    },
+    {
+      "run": "Fixed: multigraph",
+      "variant": "fixed",
+      "transactions": 8165649,
+      "fraud_tx": 7682,
+      "fraud_yielded": 7682,
+      "illicit_share_pct": 0.09408,
+      "imbalance": 1061.96,
+      "exported_fraud_nodes": 5591,
+      "graph_fraud_node_pct": 15.2539,
+      "node_homophily_fraud": 0.173656,
+      "edge_homophily_class1": 0.001457,
+      "seconds": 186.62
+    },
+    {
+      "run": "Fixed: label_rule",
+      "variant": "fixed",
+      "transactions": 5531960,
+      "fraud_tx": 6476,
+      "fraud_yielded": 7682,
+      "illicit_share_pct": 0.11707,
+      "imbalance": 853.22,
+      "exported_fraud_nodes": 1616,
+      "graph_fraud_node_pct": 4.4089,
+      "node_homophily_fraud": 0.046385,
+      "edge_homophily_class1": 0.002831,
+      "seconds": 115.39
+    },
+    {
+      "run": "Fixed: risk_base",
+      "variant": "fixed",
+      "transactions": 6385895,
+      "fraud_tx": 6484,
+      "fraud_yielded": 7682,
+      "illicit_share_pct": 0.10154,
+      "imbalance": 983.87,
+      "exported_fraud_nodes": 5591,
+      "graph_fraud_node_pct": 15.2539,
+      "node_homophily_fraud": 0.173928,
+      "edge_homophily_class1": 0.002617,
+      "seconds": 138.86
+    },
+    {
+      "run": "Fixed: fba_cycles",
+      "variant": "fixed",
+      "transactions": 7218480,
+      "fraud_tx": 7403,
+      "fraud_yielded": 8753,
+      "illicit_share_pct": 0.10256,
+      "imbalance": 974.07,
+      "exported_fraud_nodes": 6233,
+      "graph_fraud_node_pct": 17.0054,
+      "node_homophily_fraud": 0.192992,
+      "edge_homophily_class1": 0.002687,
+      "seconds": 157.55
+    },
+    {
+      "run": "Fixed: age_clusters",
+      "variant": "fixed",
+      "transactions": 6305046,
+      "fraud_tx": 6478,
+      "fraud_yielded": 7562,
+      "illicit_share_pct": 0.10274,
+      "imbalance": 972.3,
+      "exported_fraud_nodes": 5570,
+      "graph_fraud_node_pct": 15.1966,
+      "node_homophily_fraud": 0.174015,
+      "edge_homophily_class1": 0.002897,
+      "seconds": 134.12
+    },
+    {
+      "run": "Fixed: all",
+      "variant": "fixed",
+      "transactions": 8240752,
+      "fraud_tx": 9095,
+      "fraud_yielded": 9095,
+      "illicit_share_pct": 0.11037,
+      "imbalance": 905.07,
+      "exported_fraud_nodes": 1612,
+      "graph_fraud_node_pct": 4.398,
+      "node_homophily_fraud": 0.043481,
+      "edge_homophily_class1": 0.001533,
+      "seconds": 194.93
+    }
+  ],
+  "e6_partial_audit": [
+    {
+      "pattern_type": "FrontBusinessActivity",
+      "constraint": "deposit cycles (cfg 8-20; code 5-15)",
+      "passed": 24,
+      "tested": 34,
+      "pct": 70.59
+    },
+    {
+      "pattern_type": "FrontBusinessActivity",
+      "constraint": "deposit-to-1st-hop delay 0.5-6h",
+      "passed": 34,
+      "tested": 34,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "RapidFundMovement",
+      "constraint": "withdrawal count (5-12)",
+      "passed": 35,
+      "tested": 35,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "RapidFundMovement",
+      "constraint": "withdrawal before last inflow (ordering)",
+      "passed": 35,
+      "tested": 35,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "RepeatedOverseasTransfers",
+      "constraint": "deposit count (5-12)",
+      "passed": 30,
+      "tested": 30,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "RepeatedOverseasTransfers",
+      "constraint": "source transfer period (7/14/30d)",
+      "passed": 30,
+      "tested": 30,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "SynchronisedTransactions",
+      "constraint": "coordinator deposit count (5-12)",
+      "passed": 31,
+      "tested": 31,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "SynchronisedTransactions",
+      "constraint": "deposit window <= 3h (1.20-2.95h)",
+      "passed": 31,
+      "tested": 31,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "SynchronisedTransactions",
+      "constraint": "transfer/deposit ratio (0.85-0.95)",
+      "passed": 267,
+      "tested": 267,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "UTurnTransactions",
+      "constraint": "intermediaries (4-8) & return ratio (0.7-0.9)",
+      "passed": 50,
+      "tested": 50,
+      "pct": 100.0
+    },
+    {
+      "pattern_type": "UTurnTransactions",
+      "constraint": "hop delay 1-7d (1.27-7.00d)",
+      "passed": 50,
+      "tested": 50,
+      "pct": 100.0
+    }
+  ]
+}

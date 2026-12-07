@@ -13,6 +13,11 @@ Canonical synthesis for **USI Data Analytics for Fraud Detection (Fall 2026) —
   - **7 Counter-Leakage Patterns**: `LegitimateCashOperations` (`0.15`), `LegitimatePeriodicPayments` (`0.12`), `LegitimateChains` (`0.12`, 2–5 hops), `LegitimateHighRiskActivity` (`0.15`), `LegitimateBurst` (`0.08`), `LegitimateStructuring` (`0.05`, uniform `\$7,500–\$9,999`), `LegitimateRapidFlow` (`0.05`).
 - **Log-Normal Amount Distributions (`configs/graph.yaml:37-67`, `Tide.pdf` §4.5.1, Table 4 p. 16)**:
   - `payment` ($\mu=3.8, \sigma=1.2$, median ~\$45, clip `[1, 50k]`), `transfer` ($\mu=5.5, \sigma=2.0$, median ~\$245, clip `[5, 500k]`), `deposit` ($\mu=5.3, \sigma=1.5$, median ~\$200, clip `[10, 100k]`), `withdrawal` ($\mu=4.8, \sigma=0.9$, median ~\$122, clip `[20, 5k]`), `salary` ($\mu=7.4, \sigma=0.6$, median ~\$1,636; high earner $\mu=8.5, \sigma=0.5$), `high_value` ($\mu=9.6, \sigma=1.5$, median ~\$15k, clip `[5k, 1M]`).
+- **Member 1 Sweep Findings (`RUN-101`, `configs/m1_exp_A..G.yaml`, `1k` individuals, `seed=42`)**:
+  - `target_fraud_ratio = 0.0005` overrides `per_account_per_day` (`1, 2, 4` stay flat at `783k–785k` tx); turning the cap off (`null`) lets rate scale volume `481k -> 838k` (`0.185% -> 0.094%` illicit).
+  - Shifting `randomPayments` transfers `0.20 -> 0.45` halves per-transfer fraud rate (`0.874% -> 0.414%`) at identical total volume (`783k`).
+  - Zeroing all 7 counter-leakage weights reallocates budget slices to higher-capacity generators, expanding output to `1,262,863` tx (`0.0535%` illicit).
+  - Legitimate deposits in `$7,000–$9,999` (`4.99%` / `35,687` deposits at `8k`; `5.08%` / `4,138` at `1k`) bury AML structuring at `0.16%` (`8k`) / `0.27%` (`1k`) fraud precision, whereas `TRANSFER` retains `0.80%` fraud vs. `0.00%` for `PAYMENT` (`8k`) and currencies remain unconverted (`EUR 30.1%`, `GBP 9.8%`, `USD 9.1%`, `CHF 8.6%`).
 
 ---
 
@@ -210,7 +215,10 @@ Let $V$ = total nodes (`~4.58 × N_ind`), $E_y$ = yielded transactions, $E_s \le
 | `plots/slide3_bottlenecks_headroom.pdf` | `experiments/m3_generate_slide_plots.py` | `RUN-009` | Projection-ready 2-panel default `8k` stage breakdown (`171 s`) + non-breaking exact fixes (`#1, #3, #4` → `92 s`, `1.85×`, `-3.3 GB`, Slide 3). |
 | `plots/slide4_dataset_overview.pdf` | `experiments/m3_generate_slide_plots.py` (`outputs/baseline_li/`) | `RUN-002`, `RUN-008`, `RUN-011` | Projection-ready 2-panel baseline `8k` amount & degree plot (excluding global cash node `account_36652` and noting layering-hop labels, Slide 5). |
 | `plots/slide_backup_collisions.pdf` | `experiments/m3_generate_slide_plots.py` | `RUN-004`, `RUN-011` | Projection-ready 2-panel edge overwrite & realized fraud rate (`≈ 2×` target due to unfilled background budget, Backup A). |
-| `plots/slide_backup_struct_parallel.pdf` | `experiments/m3_generate_slide_plots.py` | `RUN-005`, `RUN-009` | Projection-ready 2-panel Q&A chart: Python objects vs. `40 B` compact record (`~12–18.6×` less RAM) + 8-core Amdahl parallel ceiling (`~31 s` vs. `~16 s`, Backup B). |
+| `plots/slide_backup_struct_parallel.pdf` | `experiments/m3_generate_slide_plots.py` | `RUN-005`, `RUN-009` | Projection-ready 2-panel Q&A chart: Python objects vs. `40 B` compact record (`~12–18.6×` less RAM) + 8-core Amdahl parallel ceiling (`~31 s` vs. `~16 s`, Backup E). |
+| `plots/m1_amount_distributions.pdf` | `experiments/m1_generate_plots.py` / `notebooks/analysis.ipynb` | `RUN-002`, `RUN-101` | 2×2 per-type amount densities vs. Paper Table 4 configured log-normals + `$7k–$9.99k` structuring band (Slide 3). |
+| `plots/m1_experiments.pdf` | `experiments/m1_generate_plots.py` / `notebooks/analysis.ipynb` | `RUN-101` | Controlled `Exp A–G` sensitivity bar chart showing fraud-ratio cap masking rate until disabled (`481k → 838k`, Slide 4). |
+| `plots/slide_m2_patterns.pdf` | `experiments/m2_slide_pattern_figure.py` (`outputs/baseline_li/`) | `RUN-002`, `RUN-203` | 16:9 widescreen 1×5 topology grid of Tide's 5 AML patterns with Okabe-Ito role columns (`Source/Cash`, `Core`, `Layering`, `Destinations`, Slide 7). |
 
 ---
 
@@ -238,23 +246,21 @@ Let $V$ = total nodes (`~4.58 × N_ind`), $E_y$ = yielded transactions, $E_s \le
 
 ---
 
-## 7. Member 3 Slide Deck Plan (`DEC-009`, 6 Main Slides ~4m 50s + 3 Q&A Backups)
+## 7. Final Merged Team Slide Deck Plans (`DEC-010` & `DEC-011`)
 
-| Slide | Budget | Core Message | Primary Visual / Evidence |
-|---|---:|---|---|
-| **1. Data Model, Risk Mapping & Graph Storage** | 45 s | Visual TikZ schema (4 node types, `OWNERSHIP` + `TRANSACTION` edges), upfront Risk Bucket mapping for $O(1)$ lookup, and Simple Directed Graph overwrite diagram (`~21%` tx & `~15%` fraud edges overwritten). | Custom TikZ diagrams (`slides/member3_slides.tex`) |
-| **2. Generation Steps & Algorithmic Complexity** | 50 s | Plain-English step-by-step Big-$O$ table ($N, P, T$, all 11 background patterns), `821×` clustering payoff (`8.0 s → 9.7 ms`), and hidden $O(N^2)$ camouflage shuffle (`3.41×` inflated by over-broad fraud labelling, `3,564` budget-capped shuffles at `8k`). | `plots/slide1_clustering.pdf`, `RUN-005`/`RUN-006`/`RUN-009`/`RUN-011` |
-| **3. Scalability: Ours vs. Paper (Tables 23–24)** | 55 s | Apples-to-apples H2 benchmark (`1k–20k`, up to `11.34M` elements surpassing Paper's `10.23M`): time slope `1.16 → 1.08` (`109 s` vs. Paper `120 s`), true linear RAM to `8.9 GB` (`slope 0.96`) vs. Paper's `3.7 GB` swap wall. | `plots/slide2_scaling_paper_vs_ours.pdf`, `RUN-003`/`RUN-010` |
-| **4. Default 8k Bottlenecks & Non-Breaking Audit** | 50 s | Full 1-year default `8k` (`171 s`, `8.5 GB`): background traffic (`50%`) + CSV export (`28%`) dominate (`<2%` for init/clusters/fraud); unused copy adds `+25 s` / `+3.7 GB`; non-breaking fixes (`#1, #3, #4`) cut `171 → 92 s` (`1.85×`, `-38%` RAM) with 100% identical outputs. | `plots/slide3_bottlenecks_headroom.pdf`, `RUN-009` |
-| **5. Generated Dataset Summary (Default 8k Run)** | 50 s | `36,629` nodes (Table 6 exact), `6.39M` tx (`90` vs. `180` patterns), `0.10%` illicit (`984:1`), 100% reproducible CSVs, Tables 4–5 amount match, hub degree plot excluding `account_36652` with layering caveat, and `2.8×` upstream degree bug (`1,280` vs. `464`). | `plots/slide4_dataset_overview.pdf`, `RUN-002`/`RUN-007`/`RUN-008`/`RUN-011` |
-| **6. Limitations & Critical Assessment** *(Team Closing)* | 40 s | Paper §5.2.3 + assumption circularity (`BOND [3]`) vs. code-audit traps (simple-graph overwrites + unfilled-budget `2×` target note, unused copy & $N^2$ shuffle, degree/seed bugs). | Clean 2-column layout (`slides/member3_slides.tex`) |
-| **Backup A (Q&A)** | — | Edge overwrites vs. unfilled-budget calibration (`0.102% → 0.094–0.110%` with parallel edges kept) + fixing $N^2$ shuffle (`74 s`, `2.30×`, `KS p=1.00`). | `plots/slide_backup_collisions.pdf`, `RUN-004`/`RUN-009`/`RUN-011` |
-| **Backup B (Q&A)** | — | Compact `40 B` struct memory (`0.26–0.38 GB`, `~12–18×` less than `4.8 GB` Python graph) & 8-core Amdahl parallel speedup (`~31 s` single-graph vs. `~16 s` split by account). | `plots/slide_backup_struct_parallel.pdf`, `RUN-005`/`RUN-009` |
-| **Backup C (Q&A)** | — | Exact 40-byte aligned record layout (TikZ), Amdahl stage decomposition table, and exact file/line Code Audit Reference box. | `tide/datastructures/attributes.py:59-67`, `RUN-009` |
+### Preferred Story-First 15-Minute Cut (`DEC-011`: 13 Main Slides, ~14m 15s + 7 Q&A Backups)
+Planned in `slides/storytelling_plan.md`, built in `slides/presentation.tex` → `slides/presentation.pdf` (21 pages, 0 content Overfull warnings), and scripted in `slides/presentation_script.md`:
+- **Act I — Member 1: Normal World (Slides 1–4, `0:00–4:40`):** (1) Banking Secrecy Dilemma & 3-Act Map; (2) 11 Background Drivers + 7 Decoys (`600:1` false alarms) + **Clue #1** (unredistributed budget slices); (3) Amounts vs. 2022 U.S. Fed (`$46/$212/$220/$130`) + Honest Gaps (unvalidated deposits, unconverted FX, `0.80%` transfer leak); (4) **Surprise #1** — Daily Rate Masked Until Fraud Cap Is Off (`Exp A–G`).
+- **Act II — Member 2: Hidden Crime (Slides 5–8, `4:40–9:25`):** (5) Risk Score as Pool Filter (`16/24` high-risk countries, unused `base_fraud_probability`); (6) 5 Laundering Schemes Visualized (`plots/slide_m2_patterns.pdf`) + FBA/RFM audit catch; (7) Extra Layering (`2–5`/`4–8` hops on 3 schemes) + **Clue #2** (`15.3% → 4.4%` fraud-node label inflation); (8) **Surprise #2** — Clue #1 Paid Off (`2×` fraud rate from `53%` unfilled budget; `0.094%` even in multigraph).
+- **Act III — Member 3: Under the Hood & Verdict (Slides 9–13, `9:25–14:15`):** (9) Financial Network Model + `$O(1)` Risk Buckets (`821×`) vs. **Surprise #3a** (`21%` simple-graph edge overwrites); (10) Pipeline Complexity + **Clue #2 Paid Off** (`$O(N^2)$` camouflage shuffle + `+3.7 GB` unused export copy); (11) **Surprise #3b** — Linear Scaling Past 11M (`109 s`, slope `1.08`, exposing Paper's `3.7 GB` swap wall); (12) Submitted 8k Dataset (`36,629` nodes, `6.39M` tx, `0.10%` fraud, deterministic CSVs, `2.8×` stats degree bug); (13) Verdict Answering Slide 1 (Stress Test vs. Real-World Proof).
+- **Appendix (Q&A Backups A–G):** (`A`) M1 Table 4/5 + Currency + `Exp A–G`; (`B`) M2 Fix A/B (`plots/m2_fix_ab.pdf`); (`C`) M2 Homophily (`plots/m2_homophily.pdf`); (`D`) M2 E6 Audit & `F1–F13`; (`E`) M3 `8k` Bottlenecks & `1.85×` Non-Breaking Fixes (`plots/slide3_bottlenecks_headroom.pdf`); (`F`) M3 Edge Overwrites & `$N^2$` Shuffle Fix (`plots/slide_backup_collisions.pdf`); (`G`) M3 `40 B` Record, Amdahl & Audit Map (`plots/slide_backup_struct_parallel.pdf`).
+
+*(Earlier 16-main + 6-backup cut remains preserved intact in `slides/final_presentation.{tex,pdf}` and `slides/final_script.md` per `DEC-010`.)*
 
 ---
 
 ## 8. Final `.zip` Submission Tracker *(Wed Dec 9 before Thu Dec 10, 13:00)*
-- [ ] `slides.pdf` exported from merged deck (Target: Dec 8–9).
+- [x] `slides/presentation.pdf` (story-first 13+7 cut, `DEC-011`) and `slides/final_presentation.pdf` (16+6 cut, `DEC-010`) compiled and visually verified across all pages.
+- [ ] Rehearse team deck (`slides/presentation.pdf` + `slides/presentation_script.md`, target Tue Dec 8) and export final `slides.pdf`.
 - [ ] Generated dataset selection finalized (Note: `RUN-002` 8k `generated_nodes.csv` + `generated_transactions.csv` + `generated_patterns.json` zips to **`113.17 MiB` / `118.67 MB`**; verify iCorsi upload limit before deciding between 8k compressed vs. 2k/5k dataset).
 - [ ] Final `.zip` verified locally (extracts cleanly, contains `slides.pdf` + dataset) and uploaded to iCorsi.

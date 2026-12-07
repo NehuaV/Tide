@@ -590,3 +590,45 @@ Canonical experiment ledger per `AGENTS.md` §3.2. Every entry records exact com
 - **Output Artifacts:** Updated `plots/m2_homophily.pdf`, source `experiments/m2_homophily_figure.py`, now separates E4 8k and E4b 2k on independently scaled panels. No new dataset; previous output sizes and four hashes per run are in RUN-203 and RUN-209.
 - **Metrics Collected:** In **fixed multigraph-only** LI, the target-derived background budget is 15,356,318 transactions; 8,157,967 background transactions were retained and 7,198,351 budget slots were unfilled. Fraud is 7,682 of 8,165,649 transactions, or 0.094077%, against the 0.05% target. The multigraph preserves parallel edges, so this substantial shortfall occurs without simple-graph edge overwrites. In the **fixed risk-base-only** run, 1,142 business risk scores changed from original range 0.05–0.60 to 0.10–0.65. The exported node rows are identical in all fields except `risk_score`; all reported entity-cluster sizes match. Edge CSV SHA-256 is `be18975bfbf1439de42d80b84834ff01f6b9b56618f40a10986e68a10c7b4bb1` in both runs; transaction CSV SHA-256 is `1b782b60ac11f4008d273be8a1cad15c97ebc609279bca34625b386aa21ef1ec` in both. The node CSV hashes differ as expected (RUN-203/209).
 - **Comparison to Paper & Takeaways:** Underfill is sufficient to miss the target in the fixed multigraph comparison even without edge overwrites; changing graph type can affect generation, so this comparison does not precisely quantify the two contributions in the original `DiGraph` run. The risk-base fix's lack of cluster or edge change is observed for this one configuration and seed; different weights, thresholds or seeds can change the outcome. Neither is a direct paper-table replication.
+
+---
+
+## RUN-101: Member 1 Legitimate Behavior & Parameter Sensitivity Suite (`Exp A–G` + 8k Baseline Check)
+- **Date / Time:** 2026-12-07 11:24–13:41
+- **Git Commit:** `d0347981` (reformatted & integrated at `6a8183f+`)
+- **Environment:** macOS arm64 (Apple M2 Pro, 32 GB RAM), Python `3.12.16` (`.venv`), `forex-python` absent (mixed unconverted currencies).
+- **Command / Script:**
+  - Original runs (`d034798`): `configs/m1_exp_*.yaml` (`A`–`G`, `1,000` individuals, `22` patterns, `seed=42`, `365` days); summaries preserved in `docs/project3/m1_results.json`.
+  - Baseline `8k` check: `.venv/bin/python experiments/m1_analyze_amounts.py --tx-csv outputs/baseline_li/generated_transactions.csv`
+  - Vector PDF export: `.venv/bin/python experiments/m1_generate_plots.py`
+- **Output Artifacts:** `docs/project3/m1_results.json`, `plots/m1_amount_distributions.pdf`, `plots/m1_experiments.pdf`, `docs/project3/M1_README.md`.
+- **Metrics Collected (`1k` Parameter Sweep, `seed=42`):**
+
+| Experiment | Total Tx | Fraud Tx | Illicit Ratio (%) | Imbalance (:1) | Transfer Share (%) | Transfer Fraud (%) | Legit Dep `$7k–$10k` (%) | Band Fraud (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **A. Baseline** (`rate=2, cap=0.05%`) | `782,990` | `809` | `0.1033%` | `967:1` | `11.5%` | `0.874%` | `5.08%` (`4,138` total) | `0.27%` |
+| **B. Rate halved** (`rate=1, cap=0.05%`) | `784,569` | `794` | `0.1012%` | `987:1` | `11.5%` | `0.855%` | `5.04%` (`4,119` total) | `0.22%` |
+| **C. Rate doubled** (`rate=4, cap=0.05%`) | `782,766` | `827` | `0.1057%` | `946:1` | `11.5%` | `0.876%` | `5.10%` (`4,158` total) | `0.24%` |
+| **D. More transfers** (`0.20 -> 0.45`) | `782,994` | `809` | `0.1033%` | `967:1` | `24.3%` | `0.414%` | `5.08%` (`4,138` total) | `0.27%` |
+| **E. No counter-leakage** (`7 wts=0`) | `1,262,863` | `676` | `0.0535%` | `1,867:1` | `10.0%` | `0.527%` | `4.83%` (`6,101` total) | `0.11%` |
+| **F. Cap OFF, rate 1** (`null`) | `481,484` | `892` | `0.1853%` | `539:1` | `12.5%` | `1.432%` | `5.01%` (`2,536` total) | `0.39%` |
+| **G. Cap OFF, rate 2** (`null`) | `838,490` | `786` | `0.0937%` | `1,066:1` | `11.5%` | `0.803%` | `4.98%` (`4,322` total) | `0.16%` |
+
+- **Baseline `8k` (`outputs/baseline_li/`, `RUN-002`) Check via `m1_analyze_amounts.py`:**
+  - `6,385,895` tx, `6,484` fraud (`0.1015%`, `984:1`); per-type medians `$45.65 / $212.32 / $220.00 / $130.00` vs. Paper Table 4 `$46 / $221 / $220 / $130`; shares `67.97% / 12.41% / 11.19% / 8.43%` vs. Paper Table 5 `68% / 12% / 11% / 8%`.
+  - Fraud rates inside type (`8k`): `Transfer 0.7992%`, `Deposit 0.0164%`, `Withdrawal 0.0063%`, `Payment 0.0000%`. Top unconverted currencies: `EUR 30.07%`, `GBP 9.83%`, `USD 9.07%`, `CHF 8.59%`. Legitimate deposits in `$7,000–$9,999`: `4.99%` (`35,687` deposits in band, `0.16%` fraudulent).
+- **Comparison to Paper & Takeaways:** Under `target_fraud_ratio = 0.0005`, `per_account_per_day` (`1, 2, 4`) leaves volume flat (`783k–785k`) because pattern budgets fill only ~53% on defaults (`DEC-009` / `RUN-011`); disabling the cap (`F–G`) lets daily rate scale total volume `481k -> 838k`. Removing the 7 counter-leakage patterns (`E`) frees weight slice to higher-capacity generators (`RandomPayments`, `FraudsterBackground`), expanding transactions to `1.26M` (`0.0535%` illicit). Note: `LegitimateStructuring` is one of the 7 counter-leakage patterns, yet `E` still puts `4.83%` of deposits in `$7k–$9.99k` due to the right tail of the log-normal `deposit` distribution ($\mu=5.3, \sigma=1.5$) plus random camouflage.
+
+---
+
+## RUN-012: Unified Team Analysis Notebook & Final Merged Presentation Build
+- **Date / Time:** 2026-12-07 13:41–13:49
+- **Git Commit:** `6a8183f+` (team integration)
+- **Environment:** macOS arm64 (Apple M2 Pro, 32 GB RAM), Python `3.12.16` (`.venv`), TeX Live 2026 (`pdflatex`).
+- **Command / Script:**
+  - `.venv/bin/python experiments/m1_generate_plots.py`
+  - `.venv/bin/python experiments/m2_slide_pattern_figure.py`
+  - `MPLCONFIGDIR=/tmp/matplotlib_cache JUPYTER_RUNTIME_DIR=/tmp/jupyter_runtime .venv/bin/python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks/analysis.ipynb`
+  - `cd slides && pdflatex -interaction=nonstopmode final_presentation.tex` (×2 passes)
+- **Output Artifacts:** `notebooks/analysis.ipynb` (17 cells, executed cleanly with `0` errors), `notebooks/analysis_utils.py`, `plots/m1_amount_distributions.pdf`, `plots/m1_experiments.pdf`, `plots/slide_m2_patterns.pdf`, `plots/m3_dataset_{degree_dist,amount_dist,imbalance_temporal}.pdf`, `slides/final_presentation.tex`, `slides/final_presentation.pdf` (23 pages: Title + 16 main slides + 6 Q&A backups, visually verified across all 23 pages), `slides/final_script.md`.
+- **Takeaways:** Unified the entire team's code, structured JSON ledgers (`m1_results.json`, `m2_results.json`, `profiling_results.json`, `optimization_benchmark_8k.json`), vector PDF plots, and Beamer presentation into a reproducible, visually verified, contradiction-free deliverable ready for the Dec 8 rehearsal and Dec 9 iCorsi upload.
