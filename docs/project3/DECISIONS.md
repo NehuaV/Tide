@@ -290,29 +290,28 @@ Canonical Architecture & Experimental Decision Records (ADR format) per `AGENTS.
 
 ---
 
-## DEC-010: Unified Team Analysis Notebook & Final Merged Beamer Presentation (`slides/final_presentation.pdf`)
+## DEC-010: Unified Team Analysis Notebook & Merged Slide Deck Consolidation
 - **Date:** 2026-12-07
 - **Owner / Area:** Shared / Notebook & Merged Slide Deck
-- **Status:** Accepted (extends `DEC-005`, `DEC-008`, `DEC-009`)
+- **Status:** Accepted (extends `DEC-005`, `DEC-008`, `DEC-009`; slide deck cut refined in `DEC-011`)
 - **Context:** With all three members' analyses and datasets complete ahead of the Tue Dec 8 rehearsal and Thu Dec 10 13:00 iCorsi deadline (`AGENTS.md` §1), we needed a single executable analysis notebook and a unified 15-minute (+ 10-minute Q&A) slide deck free of cross-member contradictions.
 - **Decision:**
   1. Consolidated Member 1 (`m1_results.json`), Member 2 (`m2_results.json`, plus 5-pattern visualizers), and Member 3 (`outputs/baseline_li/`, `profiling_results.json`, `optimization_benchmark_8k.json`) into one end-to-end executable `notebooks/analysis.ipynb` powered by `notebooks/analysis_utils.py`.
   2. Added `experiments/m2_slide_pattern_figure.py` (`plots/slide_m2_patterns.pdf`) for a crisp 16:9 1×5 topology overview without touching `experiments/m2_pattern_figure.py` or `plots/m2_patterns.pdf`.
-  3. Built `slides/final_presentation.tex` → `slides/final_presentation.pdf` (23 PDF pages: Title + 16 main slides split 5 M1 + 5 M2 + 6 M3/Closing + 6 Q&A backups across all 3 members) and `slides/final_script.md` (~14m 15s rehearsal target).
-  4. Applied a **de-cluttering & assertion-evidence storytelling pass**: framed the deck around one unifying question (*"Can We Trust Fraud Models Evaluated on Tide?"*), structured the 3 speakers as Acts I–III anchored on 3 concrete code-audit surprises (`#1` rate masked by cap, `#2` 53% unfilled budget doubling target fraud rate, `#3` 1-in-5 edge overwrites & 8 GB laptop swap artifact), converted all 16 main slide titles to takeaway headlines, cut on-slide text ~40% using stat pills & larger plots, and achieved zero `Overfull \hbox`/`\vbox` warnings across all 22 content/backup slides.
+  3. Initialized the merged Beamer Metropolis + Okabe-Ito slide deck pipeline in `slides/` (`RUN-012`), subsequently refined into `slides/presentation.tex` → `slides/presentation.pdf` in `DEC-011`.
 - **Alternatives Considered & Why Rejected:** Merging three separate PDFs with mismatched layouts, fonts, or contradictory claims (rejected in favor of a single visually verified Metropolis + Okabe-Ito deck).
-- **Downstream Impact:** Ready for Dec 8 team rehearsal and Dec 9 iCorsi `.zip` packaging (`RUN-012`).
+- **Downstream Impact:** Unified codebase, plots, and notebook backing the final `slides/presentation.pdf` deliverable (`RUN-012`).
 
 ---
 
-## DEC-011: Story-First 13-Slide Presentation (`slides/presentation.{tex,pdf}`), Storytelling Plan & Script
+## DEC-011: Final Story-First 13-Slide Presentation (`slides/presentation.{tex,pdf}`), Plan & Script
 - **Date:** 2026-12-07
-- **Owner / Area:** Shared / Story-First 15-Minute Presentation
-- **Status:** Accepted (refines `DEC-010` while keeping `slides/final_presentation.*` intact)
-- **Context:** To maximize pacing comfort and visual breathing room inside the **15:00 maximum** (`DAFD_Project_3 (1).pdf` §2), the 16-slide deck can be tightened around one continuous detective narrative (`SCQA`) without rushing or crowding slides.
+- **Owner / Area:** Shared / Final 15-Minute Presentation
+- **Status:** Accepted (canonical final presentation extending `DEC-010`)
+- **Context:** To maximize pacing comfort and visual breathing room inside the **15:00 maximum** (`DAFD_Project_3 (1).pdf` §2), the team presentation should follow one continuous detective narrative (`SCQA`) without rushing or crowding slides.
 - **Decision:**
-  1. Created `slides/storytelling_plan.md` mapping the 3-Act story spine (*Act I: Normal World* → *Act II: Hidden Crime* → *Act III: Under the Hood*), causal breadcrumbs (*Clue #1* fixed budget slices → *Surprise #2* `2×` fraud rate; *Clue #2* `3.5×` node-label inflation → `$O(N^2)$` camouflage trap), and equal speaker pacing totaling **14m 15s** (`4:40` M1 + `4:45` M2 + `4:50` M3).
-  2. Made targeted editorial cuts from 16 → **13 main slides** (+ Title + **7 Q&A Backups A–G** = 21 pages): folded Calibration Verdict into Slides 2–3, moved confounded homophily (`Backup C`), dense E6 pass-rate table (`Backup D`), `1.85×` optimization waterfall (`Backup E`), collision/shuffle ablation (`Backup F`), and 40-byte struct/Amdahl analysis (`Backup G`) to the Appendix.
-  3. Created `slides/presentation.tex` → `slides/presentation.pdf` (compiled cleanly with **0 errors, 0 Overfull warnings** across all 20 content/backup slides; all 21 pages visually verified) and synced `slides/presentation_script.md` with exact timestamps, visual cues, and a Q&A Backup cheat sheet.
-- **Alternatives Considered & Why Rejected:** Overwriting `slides/final_presentation.tex` or compressing 16+ slides into a frantic 15-minute pace. Keeping `presentation.*` cleanly alongside lets the team rehearse and pick the tighter 13-slide cut for delivery.
-- **Downstream Impact:** Primary candidate for Tue Dec 8 rehearsal and `slides.pdf` in the Dec 9 iCorsi `.zip` upload.
+  1. Created `slides/storytelling_plan.md` mapping the 3-Act story spine (*Act I: Normal World* → *Act II: Hidden Crime* → *Act III: Under the Hood*), causal breadcrumbs (*Clue #1* fixed budget slices → *Surprise #2* `2×` fraud rate; *Clue #2* `3.5×` node-label inflation → `$O(N^2)$` camouflage trap; plus *Surprise #1* rate masked by fraud cap and *Surprise #3* `21%` edge overwrites & 8 GB laptop swap ceiling), and equal speaker pacing totaling **14m 15s** (`4:40` M1 + `4:45` M2 + `4:50` M3).
+  2. Tightened the main presentation to **13 main slides** (+ Title + **7 Q&A Backups A–G** = 21 pages): folded Calibration Verdict into Slides 2–3, moved confounded homophily (`Backup C`), dense E6 pass-rate table (`Backup D`), `1.85×` optimization waterfall (`Backup E`), collision/shuffle ablation (`Backup F`), and 40-byte struct/Amdahl analysis (`Backup G`) to the Appendix.
+  3. Built `slides/presentation.tex` → `slides/presentation.pdf` (compiled cleanly with **0 errors, 0 Overfull warnings** across all 20 content/backup slides; all 21 pages visually verified) and synced `slides/presentation_script.md` with exact timestamps, visual cues, and a Q&A Backup cheat sheet.
+- **Alternatives Considered & Why Rejected:** Packing 16+ main slides into a hurried 15-minute slot or repeating recap points on standalone summary slides.
+- **Downstream Impact:** Canonical deck (`slides/presentation.pdf`) and speaking script (`slides/presentation_script.md`) for Tue Dec 8 team rehearsal and `slides.pdf` in the Dec 9 iCorsi `.zip` upload.

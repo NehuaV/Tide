@@ -246,21 +246,19 @@ Let $V$ = total nodes (`~4.58 × N_ind`), $E_y$ = yielded transactions, $E_s \le
 
 ---
 
-## 7. Final Merged Team Slide Deck Plans (`DEC-010` & `DEC-011`)
+## 7. Final Team Presentation Plan (`DEC-010` & `DEC-011`)
 
-### Preferred Story-First 15-Minute Cut (`DEC-011`: 13 Main Slides, ~14m 15s + 7 Q&A Backups)
+### Canonical 15-Minute Presentation (`slides/presentation.pdf`: 13 Main Slides, ~14m 15s + 7 Q&A Backups)
 Planned in `slides/storytelling_plan.md`, built in `slides/presentation.tex` → `slides/presentation.pdf` (21 pages, 0 content Overfull warnings), and scripted in `slides/presentation_script.md`:
 - **Act I — Member 1: Normal World (Slides 1–4, `0:00–4:40`):** (1) Banking Secrecy Dilemma & 3-Act Map; (2) 11 Background Drivers + 7 Decoys (`600:1` false alarms) + **Clue #1** (unredistributed budget slices); (3) Amounts vs. 2022 U.S. Fed (`$46/$212/$220/$130`) + Honest Gaps (unvalidated deposits, unconverted FX, `0.80%` transfer leak); (4) **Surprise #1** — Daily Rate Masked Until Fraud Cap Is Off (`Exp A–G`).
 - **Act II — Member 2: Hidden Crime (Slides 5–8, `4:40–9:25`):** (5) Risk Score as Pool Filter (`16/24` high-risk countries, unused `base_fraud_probability`); (6) 5 Laundering Schemes Visualized (`plots/slide_m2_patterns.pdf`) + FBA/RFM audit catch; (7) Extra Layering (`2–5`/`4–8` hops on 3 schemes) + **Clue #2** (`15.3% → 4.4%` fraud-node label inflation); (8) **Surprise #2** — Clue #1 Paid Off (`2×` fraud rate from `53%` unfilled budget; `0.094%` even in multigraph).
 - **Act III — Member 3: Under the Hood & Verdict (Slides 9–13, `9:25–14:15`):** (9) Financial Network Model + `$O(1)` Risk Buckets (`821×`) vs. **Surprise #3a** (`21%` simple-graph edge overwrites); (10) Pipeline Complexity + **Clue #2 Paid Off** (`$O(N^2)$` camouflage shuffle + `+3.7 GB` unused export copy); (11) **Surprise #3b** — Linear Scaling Past 11M (`109 s`, slope `1.08`, exposing Paper's `3.7 GB` swap wall); (12) Submitted 8k Dataset (`36,629` nodes, `6.39M` tx, `0.10%` fraud, deterministic CSVs, `2.8×` stats degree bug); (13) Verdict Answering Slide 1 (Stress Test vs. Real-World Proof).
 - **Appendix (Q&A Backups A–G):** (`A`) M1 Table 4/5 + Currency + `Exp A–G`; (`B`) M2 Fix A/B (`plots/m2_fix_ab.pdf`); (`C`) M2 Homophily (`plots/m2_homophily.pdf`); (`D`) M2 E6 Audit & `F1–F13`; (`E`) M3 `8k` Bottlenecks & `1.85×` Non-Breaking Fixes (`plots/slide3_bottlenecks_headroom.pdf`); (`F`) M3 Edge Overwrites & `$N^2$` Shuffle Fix (`plots/slide_backup_collisions.pdf`); (`G`) M3 `40 B` Record, Amdahl & Audit Map (`plots/slide_backup_struct_parallel.pdf`).
 
-*(Earlier 16-main + 6-backup cut remains preserved intact in `slides/final_presentation.{tex,pdf}` and `slides/final_script.md` per `DEC-010`.)*
-
 ---
 
 ## 8. Final `.zip` Submission Tracker *(Wed Dec 9 before Thu Dec 10, 13:00)*
-- [x] `slides/presentation.pdf` (story-first 13+7 cut, `DEC-011`) and `slides/final_presentation.pdf` (16+6 cut, `DEC-010`) compiled and visually verified across all pages.
+- [x] `slides/presentation.pdf` (21 pages: Title + 13 main + 7 Q&A backups, `DEC-011`) compiled and visually verified across all pages (`RUN-012`).
 - [ ] Rehearse team deck (`slides/presentation.pdf` + `slides/presentation_script.md`, target Tue Dec 8) and export final `slides.pdf`.
 - [ ] Generated dataset selection finalized (Note: `RUN-002` 8k `generated_nodes.csv` + `generated_transactions.csv` + `generated_patterns.json` zips to **`113.17 MiB` / `118.67 MB`**; verify iCorsi upload limit before deciding between 8k compressed vs. 2k/5k dataset).
 - [ ] Final `.zip` verified locally (extracts cleanly, contains `slides.pdf` + dataset) and uploaded to iCorsi.
