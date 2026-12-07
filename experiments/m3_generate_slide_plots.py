@@ -460,46 +460,53 @@ def make_slide4_dataset_overview() -> Path:
                edgecolor="#DDDDDD", fontsize=10.5)
     ax1.grid(True, which="major", alpha=0.2)
 
-    # --- Panel (b): Active Account Degree Overlap (Legitimate vs. Fraudulent Accounts) ---
+    # --- Panel (b): Active Account Degree Overlap (excluding global cash system node) ---
     out_deg = tx["src"].value_counts()
     in_deg = tx["dest"].value_counts()
     active_ids = out_deg.index.union(in_deg.index)
     tot_deg = out_deg.reindex(active_ids, fill_value=0) + in_deg.reindex(active_ids, fill_value=0)
 
+    # Exclude global cash system account (account_36652, degree 41,630, artifactually labelled fraud)
+    cash_node = "account_36652"
+    plot_ids = active_ids.drop(cash_node) if cash_node in active_ids else active_ids
+    tot_deg_plot = tot_deg.reindex(plot_ids)
+
     fraud_map = nodes.set_index("node_id")["is_fraudulent"]
-    is_fraud_node = fraud_map.reindex(active_ids).fillna(False).astype(bool)
+    is_fraud_node = fraud_map.reindex(plot_ids).fillna(False).astype(bool)
 
-    deg_legit = tot_deg[~is_fraud_node].to_numpy()
-    deg_fraud = tot_deg[is_fraud_node].to_numpy()
+    deg_legit = tot_deg_plot[~is_fraud_node].to_numpy()
+    deg_fraud = tot_deg_plot[is_fraud_node].to_numpy()
 
-    dbins = np.logspace(0, np.log10(tot_deg.max() * 1.05), 45)
+    dbins = np.logspace(0, np.log10(tot_deg_plot.max() * 1.15), 42)
     ax2.hist(deg_legit, bins=dbins, density=True, alpha=0.58, color=C_BLUE,
              label=f"Legitimate accounts (med {np.median(deg_legit):.0f})")
     ax2.hist(deg_fraud, bins=dbins, density=True, alpha=0.68, color=C_ORANGE,
-             label=f"Fraud accounts (med {np.median(deg_fraud):.0f})")
+             label=f"Fraud-labelled* (med {np.median(deg_fraud):.0f})")
 
     ax2.axvline(np.median(deg_legit), color=C_BLUE, ls="--", lw=1.6)
     ax2.axvline(np.median(deg_fraud), color=C_ORANGE, ls="--", lw=1.6)
 
-    # Hub concentration callout
+    # Hub concentration + labelling caveat callout
     n_top5 = max(1, int(0.05 * len(active_ids)))
     top5_share = in_deg.nlargest(n_top5).sum() / len(tx) * 100.0
     ax2.text(
-        0.04, 0.20,
-        f"Hub-and-spoke network:\nTop 5% accounts receive\n{top5_share:.1f}% of all inflows",
-        transform=ax2.transAxes, fontsize=10.8, fontweight="bold", color=C_SLATE,
+        0.04, 0.14,
+        f"Top 5% hubs get {top5_share:.1f}% of inflows\n"
+        f"*Excl. global cash node (41.6k);\n"
+        f" includes layering hops (Member 2)",
+        transform=ax2.transAxes, fontsize=9.8, fontweight="bold", color=C_SLATE,
         bbox=dict(boxstyle="round,pad=0.35", fc="#F5F7FA", ec=C_SLATE, lw=0.9),
     )
 
     ax2.set_xscale("log")
     ax2.set_yscale("log")
-    ax2.set_xlim(1, 6e4)
+    ax2.set_xlim(1, 2e4)
     ax2.set_ylim(1e-8, 3e-1)
     ax2.set_xticks([1, 10, 100, 1e3, 1e4])
     ax2.set_xticklabels(["1", "10", "100", "1k", "10k"])
     ax2.set_xlabel("Transactions per Active Account (Degree, log)")
     ax2.set_ylabel("Probability Density (log)")
-    ax2.set_title("(b) Activity Overlap: Fraud Accounts Hide in Hubs")
+    ax2.set_title("(b) Fraud-Labelled Accounts Are Busier")
     ax2.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.92,
                edgecolor="#DDDDDD", fontsize=10.5)
     ax2.grid(True, which="major", alpha=0.2)
@@ -557,7 +564,7 @@ def make_backup_collisions(tasks: dict) -> Path:
     ax2.set_xlabel("Configured Individuals")
     ax2.set_ylabel("Realized Fraud Rate (%)", color=C_BLUE)
     ax2_r.set_ylabel("Fraud Edges Overwritten (%)", color=C_ORANGE)
-    ax2.set_title("(b) Overwrites Double Realized Fraud Rate")
+    ax2.set_title("(b) Realized Fraud Rate ≈ 2× Target (Unfilled Budget)")
     lines = l1 + [l2] + l3
     ax2.legend(lines, [l.get_label() for l in lines], loc="lower left", frameon=False, fontsize=10.2)
     ax2.grid(True, axis="y", alpha=0.2)

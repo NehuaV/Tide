@@ -31,3 +31,27 @@ venv/
 
 # Test datasets
 /test_dataset/
+
+
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.synctex.gz(busy)
+*.synctex.gz(busy)
+*.snm
+*.nav
+*.vrb
+*.toc
+*.lof
+*.lot
+*.loe
+*.loi
+*.loa
+*.loh
+*.loh

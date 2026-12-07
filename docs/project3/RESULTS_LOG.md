@@ -293,3 +293,28 @@ Canonical experiment ledger per `AGENTS.md` §3.2. Every entry records exact com
   - *$\Delta$RSS vs. $g$*: **$\alpha_{\text{mem,delta}} = 0.9636$**, $R^2 = 0.99998$, Pearson $r = 0.9998$ ($p = 9.34 \times 10^{-10}$).
 - **Comparison to Paper & Takeaways:** Extends our empirical H2 x-axis past Paper Table 23's `10.23M` maximum point (`11.34M` elements), directly demonstrating that on 32 GB RAM Tide generates **11% more elements faster** (`109.5 s` vs. Paper's `120 s` swap-thrashing spike) while RAM climbs linearly to **`8.89 GB`** (confirming Paper's `3.70 GB` ceiling was purely an 8 GB MacBook Air swap wall).
 
+---
+
+## RUN-011: Cross-Team Audit Verification (Points 1–5 & Risk-Score Clamping, `8k` Seed 42)
+- **Date / Time:** 2026-12-07 10:42–10:44
+- **Git Commit:** `3b8100e`
+- **Environment:** macOS (Apple M2 Pro, 32 GB RAM), Python `3.12.16` (`.venv`).
+- **Command / Script:**
+  - Verified against `docs/project3/profiling_results.json` (`sweep_modern.aggregated[3]`), `outputs/baseline_li/` (`RUN-002`), and direct `GraphGenerator` Step 1–3 execution (`configs/graph.yaml` + `configs/patterns.yaml`, `seed=42`, with both `layering_config.enabled: true` and `false`).
+- **Output Artifacts:** Updated `plots/slide4_dataset_overview.pdf`, `plots/slide_backup_collisions.pdf`, `slides/member3_slides.tex`, `slides/member3_slides.pdf`, `slides/member3_script.md`.
+- **Metrics Collected:**
+  - *Points 1 & 2 (Unfilled Budget vs. Edge Overwrites, `8k` `seed=42`)*:
+    - `inject_aml_patterns()` yielded **`7,682`** fraud edges (`644` already collided inside Step 3 leaving `7,038`; Step 4 overwrote `554` more down to `6,484`).
+    - Computed background budget: `15,356,318` (`7,682 / 0.0005 - 7,682`); actual yielded background transactions: **`8,157,967`** (**`53.12%`** filled).
+    - Pre-overwrite fraud rate: **`0.0941%`** (`7,682 / 8,165,649`; 3-seed mean `0.0958%`) vs. post-overwrite **`0.1015%`** (`6,484 / 6,385,895`; 3-seed mean `0.1023%`). Overwrites shift the realized fraud rate by only **`+0.0075 pp`**; the `0.05% → ~0.10%` gap comes primarily from the unfilled background budget.
+  - *Point 3 (Global Cash Node & Layering Intermediary Labelling, `outputs/baseline_li/`)*:
+    - Top-degree active node: **`account_36652`** (global cash node), `is_fraudulent=True`, degree **`41,630`** (#1 overall; next highest node `account_23140` has degree `7,039`).
+    - All `5,591` fraud-labelled active nodes appear in `generated_patterns.json`; turning `layering_config.enabled: false` drops `entity_clusters["fraudulent"]` from **`5,591 → 1,616`** (`~71%` are layering intermediaries), and `fraud_edges_yielded` from `7,682 → 3,086`. Excluding `account_36652` keeps median degree `959` vs. `264` (`legit`) while removing the `41,630` outlier bar.
+  - *Point 4 (FraudsterBackground $O(N^2)$ Shuffle Pool Inflation)*:
+    - `entity_clusters["fraudulent"]` contains `5,561` `ACCOUNT` nodes (incl. `account_36652`) + `30` `INDIVIDUAL` nodes. Calling `_get_owned_accounts()` (`tide/patterns/base.py:165-184`) on an `ACCOUNT` returns its outgoing graph neighbors (`384` counterparties from `account_36652` alone after Step 3).
+    - `FraudsterBackgroundStructural.select_entities()` builds **`7,107`** `(account, fraudster)` pairs vs. **`2,085`** with `layering=False` (**`3.41×`** inflation). `FraudsterBackgroundTemporal` hits its `fb_budget = 2,593,972` at `728` tx/iter, executing **`3,564`** full shuffles of `30,859` legitimate accounts.
+  - *Point 5 & Risk-Score Clamping*:
+    - Confirmed `11` registered background patterns in `tide/patterns/background/manager.py:25-35`.
+    - Confirmed `min(score, max_score)` clamping (`tide/entities/individual.py:25-26`, `business.py:48-49`) with `configs/graph.yaml:235` `max_score: 1.0`; live `8k` max observed scores are `0.5200` (individuals) and `0.6000` (businesses) — cap never binds.
+- **Takeaways:** Corrected Slide 2, Slide 5b, Slide 6, Backup A, `member3_script.md`, and `REPORT_AND_SLIDES_KB.md` (`DEC-009`), eliminating all cross-team contradictions between Member 2 and Member 3 ahead of rehearsal.
+

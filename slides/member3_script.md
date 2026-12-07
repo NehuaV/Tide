@@ -24,7 +24,7 @@ Below are the two design choices that govern performance and data fidelity. On t
 
 Creating entities is linear $O(N)$ and building the sorted risk buckets is $O(N \log N)$ — both finish in about one second. *(Point to the chart on the right)* That upfront clustering pays off massively: it cuts 180 fraud queries from **8 seconds down to under 10 milliseconds** — **821 times faster**.
 
-Normal background traffic takes $O(T \log T)$ to generate and sort timestamps. However, auditing the code exposed a **hidden quadratic $O(N^2)$ bottleneck** in fraudster camouflage: for every fraudster account, Tide shuffles the *entire* list of legitimate accounts. Doubling the population from 4,000 to 8,000 **quadruples** that shuffle time. At 1,000 to 20,000 individuals it is still a minor share, so scaling looks near-linear — but $O(N^2)$ will dominate at much larger scales."
+Normal background traffic across all 11 patterns takes $O(T \log T)$ to generate and sort timestamps. However, auditing the code exposed a **hidden quadratic $O(N^2)$ bottleneck** in fraudster camouflage: for every fraud-labelled account, Tide shuffles the *entire* list of legitimate accounts — and over-broad fraud labelling (including the global cash node and layering intermediaries) inflates that pool roughly 3.4 times (3,564 budget-capped shuffles at 8,000 individuals). Doubling the population from 4,000 to 8,000 **quadruples** shuffle work. At 1,000 to 20,000 individuals it is still a minor share, so scaling looks near-linear — but $O(N^2)$ will dominate at much larger scales."
 
 ---
 
@@ -64,7 +64,7 @@ To verify these bottlenecks without altering Tide's behavior, we tested three st
 It has **36,629 nodes** — an exact match to Paper Table 6 — and **6.39 million transactions**. The paper reports 7.64 million because the repository defaults to 180 fraud patterns instead of 90. Even so, the realized fraud rate is **0.10%** — a **984-to-1** imbalance matching the paper's 959-to-1 — and same-seed runs produce **100% identical CSV files**.
 
 *(Point to the two charts)*  
-Transaction shares and medians match Paper Tables 4 and 5 closely. On the left, fraud amounts shift higher (median \$2,182 vs. \$66) yet overlap heavily with legitimate traffic in the \$7k–\$10k structuring band. On the right, the network is strongly hub-and-spoke — the top 5% of accounts receive 47% of inflows — and fraud accounts hide inside active hubs. One audit catch: Tide's bundled statistics script double-counts active accounts, overstating mean degree **2.8 times** (1,280 vs. true 464)."
+Transaction shares and medians match Paper Tables 4 and 5 closely. On the left, fraud amounts shift higher (median \$2,182 vs. \$66) yet overlap heavily with legitimate traffic in the \$7k–\$10k structuring band. On the right, the network is strongly hub-and-spoke — the top 5% of accounts receive 47% of inflows — and excluding the global cash system node (degree 41,630), fraud-labelled accounts are still busier than average, though as Member 2 shows, roughly 71% of fraud-labelled nodes are layering intermediaries. One audit catch: Tide's bundled statistics script double-counts active accounts, overstating mean degree **2.8 times** (1,280 vs. true 464)."
 
 ---
 
@@ -75,7 +75,7 @@ Transaction shares and medians match Paper Tables 4 and 5 closely. On the left, 
 
 On the **modeling side**, banking secrecy prevents validation against real AML ground truth, creating an **assumption circularity risk** where detectors may simply re-learn Tide's encoded rules. It also covers only five typologies without per-pattern ML breakdowns, and calibrates mainly to U.S. payment data with cash deposits left as an unvalidated assumption.
 
-On the **engineering side**, simple-graph overwrites silently drop one in five transactions and double the realized fraud rate above target; the unused graph copy and hidden quadratic shuffle create avoidable memory and scaling traps; and minor bugs affect degree reporting and random-seeded customer names.
+On the **engineering side**, simple-graph overwrites silently drop one in five transactions and add a mild year-end bias — while the gap between the 0.05% target and 0.10% realized fraud rate comes from an unfilled background budget, as Member 2 explained; the unused graph copy and hidden quadratic shuffle create avoidable memory and scaling traps; and minor bugs affect degree reporting and random-seeded customer names.
 
 Overall, Tide is a strong, reproducible testbed for controlled AML research — provided detector scores are interpreted alongside both its encoded fraud assumptions and its edge-overwrite behavior. Thank you — we're happy to take questions."
 
@@ -83,6 +83,6 @@ Overall, Tide is a strong, reproducible testbed for controlled AML research — 
 
 ## Quick Q&A Cheat Sheet (Backup Slides A, B & C)
 
-- **Backup A (Overwrites & $N^2$ Shuffle):** Removing simple-graph overwrites keeps all 8.7M tx (`+26%`), which **halves** realized fraud rate (`0.10% → 0.05%`) and breaks Paper Table 6. Fixing the $O(N^2)$ shuffle with $O(k)$ random sampling cuts `8k` runtime further (`92 s → 74 s`, `2.30×`, `KS p = 1.00`), changing only the random stream.
+- **Backup A (Overwrites & $N^2$ Shuffle):** Keeping parallel edges preserves all ~8.7M tx (`+26%`), alters degree distributions, and breaks NetworkX exports — while leaving the fraud rate near `~0.10%` (`0.102% → 0.094–0.110%`), because overwrites hit legitimate and fraud edges at similar rates (`21%` vs. `16%`). The `0.05% → 0.10%` gap comes from the 53%-filled background budget (overwrites add only `+0.0075 pp`; see Member 2). Fixing the $O(N^2)$ shuffle with $O(k)$ random sampling cuts `8k` runtime further (`92 s → 74 s`, `2.30×`, `KS p = 1.00`), changing only the random stream.
 - **Backup B (Compact Struct & Multi-Core Parallelism):** Python's `nx.DiGraph` uses ~740 B/tx (`4.8 GB`); a lossless `40 B` fixed record needs `0.26 GB` flat or `0.38 GB` with a lookup index (`~12–18×` less RAM). With independent chunk random streams on 8 cores, serial single-graph merging (`25%` serial) caps speedup at `~31 s` (`2.9×`, ceiling `4×`), while splitting by source account (`6%` serial) reaches `~16 s` (`5.6×`).
 - **Backup C (40 B Byte Layout & Exact Code Locations):** Exact field offsets + Amdahl stage table + file/line map (`graph_generator.py:46`, `utils/threading.py:49`, `fraudster_background.py:131`, `main.py:410-423`, `dataset_statistics.py:160`, `utils/faker_instance.py:30`).

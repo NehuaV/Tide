@@ -239,8 +239,8 @@
         \textbf{1a. Entities} & Create people, firms, accounts & $O(N)$ & 1.0\,s \\
         \textbf{1b. Risk Map} & Sort \& group into risk buckets & $O(N\log N)$ & 0.1\,s \\
         \textbf{2--3. Fraud} & Inject 5 typologies + layering & $O(P\!\cdot\!N)$ & 2.3\,s \\
-        \textbf{4a. Legit Tx} & 10 background patterns + sort & $O(T\log T)$ & $\sim$66.2\,s \\
-        \textbf{4b. Camouflage} & \alert{Shuffle legit accts / fraudster} & \alert{\textbf{$O(N^2)$}} & \alert{$\sim$18.3\,s} \\
+        \textbf{4a. Background} & 11 background patterns + sort & $O(T\log T)$ & $\sim$66.2\,s \\
+        \textbf{4b. BG Shuffle} & \alert{Shuffle legit accts / fraud-labelled} & \alert{\textbf{$O(N^2)$}} & \alert{$\sim$18.3\,s} \\
         \textbf{5. Export} & Homophily + CSV + dead copy & $O(N\!+\!T)$ & 82.7\,s \\
         \midrule
         \textbf{Total} & \multicolumn{2}{l}{\textbf{Time: $O(T\log T + N^2)$ \;|\; RAM: $O(N\!+\!T)$}} & \textbf{170.6\,s} \\
@@ -250,7 +250,7 @@
       \vspace{5pt}
       \begin{cleanbox}[USIOrange]{Hidden Quadratic Trap vs.\ Observed Scaling}
         \scriptsize
-        Fraudster camouflage shuffles the \emph{entire} list of legitimate accounts for \emph{each} fraudster account $\Rightarrow$ doubling \texttt{4k $\to$ 8k} \textbf{quadruples} shuffle work ($4.18\times$). At 1k--20k it is still a minor share, so total scaling looks near-linear --- but $O(N^2)$ dominates at much larger scales.
+        Fraudster camouflage shuffles the \emph{entire} list of legitimate accounts for \emph{each} fraud-labelled account --- over-broad labelling (cash node \& layering intermediaries) inflates this list $\sim$3.4$\times$ (3,564 budget-capped shuffles at 8k). Doubling \texttt{4k $\to$ 8k} \textbf{quadruples} shuffle work ($4.18\times$); small at 1k--20k, but $O(N^2)$ dominates at larger scales.
       \end{cleanbox}
     \end{column}
 
@@ -373,7 +373,7 @@
     \begin{column}{0.488\textwidth}
       \begin{cleanbox}[USIOrange]{Implementation \& Engineering (Our Audit)}
         \begin{itemize}\setlength{\itemsep}{5pt}
-          \item \textbf{Simple-graph overwrites:} silently erases \textbf{21--32\%} of transactions and \textbf{15--28\%} of fraud edges, doubling the fraud rate vs.\ target and adding mild year-end bias.
+          \item \textbf{Simple-graph overwrites:} silently erases \textbf{21--32\%} of transactions and \textbf{15--28\%} of fraud edges, and adds mild year-end bias (\emph{why rate $\approx 2\times$ target: unfilled budget, Member~2}).
           \item \textbf{Memory \& scaling traps:} an unused graph copy pushes 8k RAM to \textbf{8.5\,GB}; a hidden $N^2$ shuffle will slow much larger runs.
           \item \textbf{Minor code bugs:} bundled stats script inflates mean degree \textbf{2.8$\times$}, and customer names ignore custom random seeds.
         \end{itemize}
@@ -395,20 +395,22 @@
 
 % BACKUP A: Edge Overwrites & Calibration Trade-offs
 \begin{frame}{Backup A (Q\&A): Edge Overwrites \& Calibration Trade-offs}
-  \vspace{-4pt}
+  \vspace{-5pt}
   \begin{center}
-    \includegraphics[width=0.92\textwidth,height=0.45\textheight,keepaspectratio]{../plots/slide_backup_collisions.pdf}
+    \includegraphics[width=0.88\textwidth,height=0.40\textheight,keepaspectratio]{../plots/slide_backup_collisions.pdf}
   \end{center}
-  \vspace{2pt}
+  \vspace{1pt}
 
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.488\textwidth}
-      \begin{cleanbox}[USIOrange]{Why Removing Overwrites Breaks Paper Table 6}
-        Allowing parallel edges keeps all 8.7M generated transactions (+26\%), which \textbf{halves the realized fraud rate (0.10\% $\to$ $\sim$0.05\%)}, changes degree distributions, and breaks NetworkX export compatibility.
+      \begin{cleanbox}[USIOrange]{What Happens If We Keep Parallel Edges?}
+        \scriptsize
+        Keeping parallel edges preserves all $\sim$8.7M tx (+26\%), alters degree distributions, and breaks NetworkX exports --- yet leaves the fraud rate near \textbf{$\sim$0.10\%} (\textbf{0.102\% $\to$ 0.094--0.110\%}), since overwrites hit legit \& fraud similarly (21\% vs.\ 16\%). The 0.05\% $\to$ 0.10\% gap comes from an unfilled background budget (53\% filled; Member~2).
       \end{cleanbox}
     \end{column}
     \begin{column}{0.488\textwidth}
       \begin{cleanbox}[USIBlue]{What If We Also Fix the $N^2$ Shuffle?}
+        \scriptsize
         Replacing the per-fraudster full shuffle with $O(k)$ random sampling cuts 8k runtime further (\textbf{92\,s $\to$ 74\,s}, \textbf{2.30$\times$} vs.\ default) with statistically identical distributions (two-sample KS $p = 1.00$), changing only the random stream.
       \end{cleanbox}
     \end{column}

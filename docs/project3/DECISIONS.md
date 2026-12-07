@@ -123,3 +123,22 @@ Canonical Architecture & Experimental Decision Records (ADR format) per `AGENTS.
   3. Replaced opaque Backup A labels (`opt_full (+#2)`) with plain-English descriptions.
 - **Alternatives Considered & Why Rejected:** Reusing the dense 4-panel / 5-panel technical report plots (`plots/m3_*.pdf`) directly in slides (rejected because axis labels and legends are unreadable past Row 3 in a lecture hall; those full plots remain available in `plots/` for reference and the shared notebook).
 - **Downstream Impact:** Finalized `slides/member3_slides.tex` and `slides/member3_slides.pdf` (visually verified across all 8 pages) ready for Mon Dec 7 team merge.
+
+---
+
+## DEC-009: Member 2 Cross-Audit Corrections to Fraud-Rate Attribution, Degree Plot & Shuffle Count
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 3 / Cross-Team Verification & Slide Polish
+- **Status:** Accepted (supersedes the "halves `0.10%` fraud rate" note in `DEC-007` and refines `DEC-008`)
+- **Context:** Member 2 (fraud injection lead) reviewed our slides and KB and flagged 5 points (`RUN-011` independently verified all 5 against `configs/graph.yaml` `8k` `seed=42` and `outputs/baseline_li/`):
+  1. Pre-overwrite fraud rate is already `0.0941%` (`7,682 / 8,165,649`, 3-seed mean `0.0958%`) vs. post-overwrite `0.1015%` (`+0.0075 pp`), so keeping parallel edges does *not* halve the rate to `~0.05%`.
+  2. The `0.05% → 0.10%` gap is caused primarily by the `15.36M` background budget only filling to `8.16M` (`53.1%`), not by `nx.DiGraph` overwrites.
+  3. On Slide 5b, `account_36652` (global cash node, degree `41,630`) is artifactually labelled `is_fraudulent=True`, and `layering=False` drops fraud-labelled nodes from `5,591 → 1,616` (`~71%` are layering intermediaries).
+  4. `FraudsterBackground` iterates over `7,107` `(account, fraudster)` pairs vs. `2,085` with `layering=False` (`3.41×` inflation from over-broad labelling + `_get_owned_accounts()` returning outgoing fraud edges on `ACCOUNT` nodes), executing `3,564` budget-capped full shuffles of `30,859` legit accounts (`RUN-011`).
+  5. Slide 2's Step 4a label said `10` background patterns instead of all `11` registered in `tide/patterns/background/manager.py:25-35`.
+- **Decision:**
+  1. Excluded `account_36652` from `plots/slide4_dataset_overview.pdf` Panel (b), retitled it `"(b) Fraud-Labelled Accounts Are Busier"`, and added a callout citing Member 2's layering-hop audit.
+  2. Retitled `plots/slide_backup_collisions.pdf` Panel (b) to `"(b) Realized Fraud Rate ≈ 2× Target (Unfilled Budget)"`.
+  3. Updated `slides/member3_slides.tex` (Slide 2 table/box, Slide 6 bullet, Backup A card), `slides/member3_script.md`, and `docs/project3/REPORT_AND_SLIDES_KB.md` to match all 5 verified findings.
+- **Alternatives Considered & Why Rejected:** Keeping `account_36652` in Slide 5b or leaving the inaccurate "overwrites double/halve fraud rate" explanation in Backup A / Slide 6 (rejected because independent verification proved both claims false).
+- **Downstream Impact:** Ensures zero contradiction between Member 2's and Member 3's slides ahead of the Tue Dec 8 rehearsal.
