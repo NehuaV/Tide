@@ -1,0 +1,31 @@
+File: runs/exp_F_nocap_rate1/generated_transactions.csv
+Transactions: 481,484
+Fraudulent:   892  (illicit ratio 0.1853%, imbalance 539:1)
+
+                   count  share_%  median    mean  paper_share_%  paper_median  paper_mean  theory_median  theory_mean
+transaction_type                                                                                                      
+Payment           332651     69.1    46.0   233.0             68            46         218             45           92
+Transfer           60111     12.5   184.0  1742.0             12           221        1863            245         1808
+Deposit            50437     10.5   220.0   983.0             11           220         977            200          617
+Withdrawal         38285      8.0   130.0   536.0              8           130         546            122          182
+
+Share of transactions per currency (amounts are NOT converted):
+currency
+EUR    29.0
+GBP    10.5
+CHF     8.5
+USD     6.7
+HKD     5.2
+VUV     4.8
+JPY     4.7
+XCD     4.6
+
+Fraud rate inside each transaction type (a high value means the type alone gives fraud away):
+transaction_type
+Deposit        0.05 %
+Payment         0.0 %
+Transfer      1.432 %
+Withdrawal    0.016 %
+
+Legitimate deposits in the 7,000-9,999 structuring range: 5.01%
+Deposits in that range: 2,536, of which fraudulent: 0.39%

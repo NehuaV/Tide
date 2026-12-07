@@ -1,0 +1,31 @@
+File: runs/exp_A_baseline/generated_transactions.csv
+Transactions: 782,990
+Fraudulent:   809  (illicit ratio 0.1033%, imbalance 967:1)
+
+                   count  share_%  median    mean  paper_share_%  paper_median  paper_mean  theory_median  theory_mean
+transaction_type                                                                                                      
+Payment           550490     70.3    46.0   210.0             68            46         218             45           92
+Transfer           90072     11.5   213.0  1832.0             12           221        1863            245         1808
+Deposit            81212     10.4   220.0   987.0             11           220         977            200          617
+Withdrawal         61216      7.8   130.0   549.0              8           130         546            122          182
+
+Share of transactions per currency (amounts are NOT converted):
+currency
+EUR    29.0
+GBP    10.8
+CHF     8.6
+USD     6.6
+HKD     5.2
+JPY     4.9
+VUV     4.7
+XCD     4.5
+
+Fraud rate inside each transaction type (a high value means the type alone gives fraud away):
+transaction_type
+Deposit       0.022 %
+Payment         0.0 %
+Transfer      0.874 %
+Withdrawal    0.007 %
+
+Legitimate deposits in the 7,000-9,999 structuring range: 5.08%
+Deposits in that range: 4,138, of which fraudulent: 0.27%
