@@ -1,0 +1,502 @@
+% !TeX program = pdflatex
+% USI Data Analytics for Fraud Detection (Fall 2026) — Project 3: Tide
+% Member 3 Slides: Data Model, Algorithmic Complexity, Scalability, Bottlenecks,
+% Generated Data & Limitations (6 Main Slides + 3 Q&A Backups)
+%
+% Compile from slides/ directory:
+%   pdflatex -interaction=nonstopmode member3_slides.tex
+%   pdflatex -interaction=nonstopmode member3_slides.tex
+
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage{appendixnumberbeamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\usepackage[most]{tcolorbox}
+
+% Colorblind-safe Okabe-Ito palette matching plots/slide*.pdf
+\definecolor{USIBlue}{HTML}{0072B2}
+\definecolor{USIOrange}{HTML}{D55E00}
+\definecolor{USITeal}{HTML}{009E73}
+\definecolor{USIPurple}{HTML}{CC79A7}
+\definecolor{USISlate}{HTML}{23373B}
+\definecolor{USIGrey}{HTML}{555555}
+\definecolor{USIBg}{HTML}{F5F7FA}
+\definecolor{USILightBlue}{HTML}{EBF4FA}
+\definecolor{USILightOrange}{HTML}{FDF1EA}
+\definecolor{USILightTeal}{HTML}{EBF7F3}
+
+\setbeamercolor{palette primary}{bg=USISlate,fg=white}
+\setbeamercolor{progress bar}{fg=USIBlue,bg=USILightBlue}
+\setbeamercolor{frametitle}{bg=USISlate,fg=white}
+\setbeamercolor{alerted text}{fg=USIOrange}
+\setbeamercolor{structure}{fg=USIBlue}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+
+% Clean, spacious cards
+\newtcolorbox{cleanbox}[2][USIBlue]{
+  colback=#1!6!white,
+  colframe=#1!75!black,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=2pt,after skip=2pt,
+  fonttitle=\bfseries\footnotesize,
+  title={#2},
+  coltitle=white,
+  colbacktitle=#1!85!black,
+  toptitle=2pt,bottomtitle=2pt,
+  before upper=\raggedright\footnotesize
+}
+
+\newtcolorbox{statpill}[1][USIBlue]{
+  colback=#1!6!white,
+  colframe=#1!65!black,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=3pt,right=3pt,top=3pt,bottom=3pt,
+  before skip=1pt,after skip=2pt,
+  halign=center,
+  equal height group=statpills
+}
+
+\newtcolorbox{bannerbox}{
+  colback=USISlate!6!white,
+  colframe=USISlate!80!black,
+  boxrule=0.65pt,
+  arc=3pt,
+  left=7pt,right=7pt,top=3.5pt,bottom=3.5pt,
+  before skip=2pt,after skip=1pt
+}
+
+\title{Tide: Computation, Scalability \& Generated Data}
+\subtitle{DAFD Project 3 --- Member 3 Section}
+\author{Member 3}
+\institute{Universit\`a della Svizzera italiana (USI) --- Data Analytics for Fraud Detection}
+\date{December 2026}
+
+\begin{document}
+
+% ============================================================================
+% OPTIONAL SECTION DIVIDER (comment out when merging into the team deck)
+% ============================================================================
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% ============================================================================
+% SLIDE 1: Data Model, Risk Mapping & Graph Storage (~45 s)
+% ============================================================================
+\begin{frame}{1. Data Model, Risk Mapping \& Graph Storage}
+  \vspace{2pt}
+  % TOP: Full-width clean horizontal Graph Schema diagram
+  \begin{tcolorbox}[
+    colback=USIBg, colframe=USISlate!55, boxrule=0.6pt, arc=3pt,
+    left=6pt, right=6pt, top=3.5pt, bottom=3.5pt, before skip=0pt, after skip=4pt,
+    fonttitle=\bfseries\footnotesize, title={Financial Network Data Model (Default 8k Baseline: 36,629 Exported Nodes)},
+    coltitle=white, colbacktitle=USISlate, toptitle=1.8pt, bottomtitle=1.8pt
+  ]
+    \begin{center}
+    \begin{tikzpicture}[
+      ent/.style={
+        rectangle, rounded corners=3.5pt, draw=USIBlue!90, fill=white, line width=0.9pt,
+        minimum width=2.35cm, minimum height=0.70cm, align=center, font=\scriptsize
+      },
+      acct/.style={
+        rectangle, rounded corners=3.5pt, draw=USITeal!90, fill=USILightTeal, line width=0.9pt,
+        minimum width=2.60cm, minimum height=0.74cm, align=center, font=\scriptsize
+      },
+      meta/.style={
+        rectangle, rounded corners=3pt, draw=USIGrey!60, dashed, fill=white, line width=0.7pt,
+        minimum width=2.35cm, minimum height=0.60cm, align=center, font=\tiny
+      },
+      own/.style={-{Stealth[length=5pt]}, thick, USISlate!80},
+      tx/.style={-{Stealth[length=5.5pt]}, very thick, USIOrange}
+    ]
+      % Left column: Entities
+      \node[ent] (ind) {\textbf{\textcolor{USIBlue}{Individuals}}\\\textcolor{USIGrey}{8,000 nodes}};
+      \node[ent, below=0.30cm of ind] (biz) {\textbf{\textcolor{USIBlue}{Businesses}}\\\textcolor{USIGrey}{1,142 nodes}};
+
+      % Middle: Source Account
+      \node[acct, right=1.95cm of $(ind)!0.5!(biz)$] (a1) {\textbf{\textcolor{USITeal!85!black}{Account A}}\\\textcolor{USIGrey}{27,487 total (incl.\ cash)}};
+
+      % Right: Dest Account
+      \node[acct, right=2.10cm of a1] (a2) {\textbf{\textcolor{USITeal!85!black}{Account B}}\\\textcolor{USIGrey}{peer, hub, or offshore}};
+
+      % Metadata pill right of A2
+      \node[meta, right=0.45cm of a2, text width=2.05cm] (bank) {\textbf{24 Institutions}\\country \& currency\\(metadata only)};
+
+      % Ownership arrows (cleanly centered labels, zero box overlap)
+      \draw[own] (ind.south) -- node[right=2pt, font=\tiny, text=USIGrey]{15\% own} (biz.north);
+      \draw[own] (ind.east) -- node[above=1.5pt, sloped, pos=0.52, font=\tiny, text=USISlate]{\textbf{OWNERSHIP}} (a1.158);
+      \draw[own] (biz.east) -- node[below=2pt, sloped, pos=0.58, font=\tiny, text=USISlate]{28.6k links} (a1.202);
+
+      % Transaction arrow
+      \draw[tx] (a1.east) --
+        node[above=2pt, font=\scriptsize, text=USIOrange]{\textbf{TRANSACTION}}
+        node[below=2pt, font=\tiny, text=USISlate, align=center]{6.39M edges\\amount, type, time, fraud?}
+        (a2.west);
+
+      % Dashed link to bank metadata
+      \draw[dashed, USIGrey!75, thick] (a2.east) -- (bank.west);
+    \end{tikzpicture}
+    \end{center}
+  \end{tcolorbox}
+
+  % BOTTOM: Two equal-height symmetric cards (Risk Mapping + Simple-Graph Overwrite)
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{tcolorbox}[
+        colback=USIBlue!6!white, colframe=USIBlue!75!black, boxrule=0.6pt, arc=3pt,
+        left=6pt, right=6pt, top=3.5pt, bottom=4pt, before skip=0pt, after skip=0pt,
+        fonttitle=\bfseries\footnotesize, title={Risk Mapping: Pre-Computed $O(1)$ Lookup},
+        coltitle=white, colbacktitle=USIBlue!85!black, toptitle=1.8pt, bottomtitle=1.8pt,
+        equal height group=s1cards
+      ]
+        \begin{center}
+        \begin{tikzpicture}[
+          box/.style={rectangle, rounded corners=2.5pt, draw=USIBlue!85, fill=white, line width=0.8pt,
+                      minimum height=0.50cm, inner xsep=5pt, align=center, font=\scriptsize},
+          bkt/.style={rectangle, rounded corners=2pt, draw=USITeal!85, fill=USILightTeal, line width=0.7pt,
+                      minimum width=1.95cm, minimum height=0.32cm, align=center, font=\tiny},
+          pat/.style={rectangle, rounded corners=2.5pt, draw=USIOrange!90, fill=USILightOrange, line width=0.8pt,
+                      minimum height=0.50cm, inner xsep=5pt, align=center, font=\scriptsize},
+          arr/.style={-{Stealth[length=4pt]}, thick, USISlate!75}
+        ]
+          \node[box] (e) {\textbf{9.1k Entities}};
+          \node[bkt, right=0.45cm of e, yshift=0.39cm] (b1) {High-Risk Country};
+          \node[bkt, right=0.45cm of e]                (b2) {Offshore / Shell};
+          \node[bkt, right=0.45cm of e, yshift=-0.39cm](b3) {Intermediaries};
+          \node[pat, right=0.45cm of b2] (p) {\textbf{180 Fraud}\\\textbf{Patterns}};
+          \draw[arr] (e.east) -- (b1.west);
+          \draw[arr] (e.east) -- (b2.west);
+          \draw[arr] (e.east) -- (b3.west);
+          \draw[arr] (b1.east) -- (p.west);
+          \draw[arr] (b2.east) -- (p.west);
+          \draw[arr] (b3.east) -- (p.west);
+        \end{tikzpicture}
+        \end{center}
+        \vspace{-3pt}
+        \raggedright\scriptsize
+        Built once in \textbf{0.1\,s} ($O(N\log N)$) $\Rightarrow$ \textbf{$O(1)$ candidate lookup} per pattern (\textcolor{USIBlue}{\textbf{821$\times$ faster}} than scanning all customers).
+      \end{tcolorbox}
+    \end{column}
+
+    \begin{column}{0.488\textwidth}
+      \begin{tcolorbox}[
+        colback=USIOrange!6!white, colframe=USIOrange!75!black, boxrule=0.6pt, arc=3pt,
+        left=6pt, right=6pt, top=3.5pt, bottom=4pt, before skip=0pt, after skip=0pt,
+        fonttitle=\bfseries\footnotesize, title={Storage Quirk: Simple Directed Graph},
+        coltitle=white, colbacktitle=USIOrange!85!black, toptitle=1.8pt, bottomtitle=1.8pt,
+        equal height group=s1cards
+      ]
+        \begin{center}
+        \begin{tikzpicture}[
+          nd/.style={circle, draw=USISlate, fill=white, line width=0.9pt, minimum size=0.54cm, inner sep=1pt, font=\scriptsize\bfseries},
+          old/.style={-{Stealth[length=4.5pt]}, dashed, thick, USIGrey},
+          new/.style={-{Stealth[length=5pt]}, very thick, USIOrange}
+        ]
+          \node[nd] (u) {A};
+          \node[nd, right=2.6cm of u] (v) {B};
+          \draw[old, bend left=20]  (u) to node[above=1pt, font=\scriptsize, text=USIGrey]{Jan: \$500 \;(overwritten!)} (v);
+          \draw[new, bend right=20] (u) to node[below=1pt, font=\scriptsize, text=USIOrange]{\textbf{Dec: \$120 \;(only edge kept)}} (v);
+        \end{tikzpicture}
+        \end{center}
+        \vspace{-3pt}
+        \raggedright\scriptsize
+        Allows \textbf{at most 1 edge per account pair} $\Rightarrow$ later payments erase \alert{\textbf{$\sim$21\% of transactions}} and \alert{\textbf{$\sim$15\% of fraud edges}}.
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 2: Generation Pipeline & Algorithmic Complexity (~50 s)
+% ============================================================================
+\begin{frame}{2. Generation Steps \& Algorithmic Complexity}
+  \vspace{-5pt}
+  {\scriptsize\textcolor{USIGrey}{\emph{Symbols: \textbf{$N$} = entities/accounts (36.6k), \textbf{$P$} = fraud patterns (180), \textbf{$T$} = generated transactions (8.7M) --- sequential on 1 CPU core}}}
+  \vspace{3pt}
+
+  \begin{columns}[T,onlytextwidth]
+    % LEFT: Plain-English Complexity Table (strictly fits 0.58\textwidth!)
+    \begin{column}{0.58\textwidth}
+      {\scriptsize\setlength{\tabcolsep}{2.6pt}
+      \begin{tabular}{@{}llrr@{}}
+        \toprule
+        \textbf{Step} & \textbf{What Tide Does} & \textbf{Big-$O$} & \textbf{8k Time} \\
+        \midrule
+        \textbf{1a. Entities} & Create people, firms, accounts & $O(N)$ & 1.0\,s \\
+        \textbf{1b. Risk Map} & Sort \& group into risk buckets & $O(N\log N)$ & 0.1\,s \\
+        \textbf{2--3. Fraud} & Inject 5 typologies + layering & $O(P\!\cdot\!N)$ & 2.3\,s \\
+        \textbf{4a. Legit Tx} & 10 background patterns + sort & $O(T\log T)$ & $\sim$66.2\,s \\
+        \textbf{4b. Camouflage} & \alert{Shuffle legit accts / fraudster} & \alert{\textbf{$O(N^2)$}} & \alert{$\sim$18.3\,s} \\
+        \textbf{5. Export} & Homophily + CSV + dead copy & $O(N\!+\!T)$ & 82.7\,s \\
+        \midrule
+        \textbf{Total} & \multicolumn{2}{l}{\textbf{Time: $O(T\log T + N^2)$ \;|\; RAM: $O(N\!+\!T)$}} & \textbf{170.6\,s} \\
+        \bottomrule
+      \end{tabular}}
+
+      \vspace{5pt}
+      \begin{cleanbox}[USIOrange]{Hidden Quadratic Trap vs.\ Observed Scaling}
+        \scriptsize
+        Fraudster camouflage shuffles the \emph{entire} list of legitimate accounts for \emph{each} fraudster account $\Rightarrow$ doubling \texttt{4k $\to$ 8k} \textbf{quadruples} shuffle work ($4.18\times$). At 1k--20k it is still a minor share, so total scaling looks near-linear --- but $O(N^2)$ dominates at much larger scales.
+      \end{cleanbox}
+    \end{column}
+
+    % RIGHT: Empirical Clustering Payoff Chart
+    \begin{column}{0.405\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{../plots/slide1_clustering.pdf}
+      \vspace{1pt}
+      \begin{bannerbox}
+        \scriptsize\centering
+        \textbf{Clustering payoff:} cuts 180 fraud queries from \textbf{8.0\,s $\to$ 9.7\,ms} (\textcolor{USIBlue}{\textbf{821$\times$ faster}}).
+      \end{bannerbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 3: Scalability: Ours vs. Paper (~55 s)
+% ============================================================================
+\begin{frame}{3. Scalability: Ours vs. Paper (Tables 23--24)}
+  \vspace{-6pt}
+  {\scriptsize\textcolor{USIGrey}{\emph{Apples-to-apples replication of Paper's H2 benchmark config (1k--20k individuals, 134 days, 3 seeds per scale)}}}
+  \vspace{2pt}
+
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.52\textheight,keepaspectratio]{../plots/slide2_scaling_paper_vs_ours.pdf}
+  \end{center}
+  \vspace{1pt}
+
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \textbf{Near-linear runtime past 11M elements:} removing the 8\,GB RAM limit improves the scaling slope from \textbf{1.16} to \textbf{1.08} ($R^2 = 0.9992$), finishing \textbf{11.3M elements in 109\,s} (faster than Paper's 10.2M in 120\,s).
+    \item \textbf{Paper's ``sub-linear'' memory was a laptop swap artifact:} physical RAM on their 8\,GB Air flattened at 3.7\,GB as macOS paged to disk; on 32\,GB, true RAM climbs \textbf{linearly to 8.9\,GB (slope 0.96)}.
+    \item \textbf{Full 1-year default config (8,000 individuals):} runtime rises from 28\,s to \textbf{171\,s} and peak RAM to \textbf{8.5\,GB}.
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+% SLIDE 4: Default 8k Bottlenecks & Non-Breaking Audit (~50 s)
+% ============================================================================
+\begin{frame}{4. Default 8k Bottlenecks \& Non-Breaking Audit}
+  \vspace{-6pt}
+  {\scriptsize\textcolor{USIGrey}{\emph{Full 1-year default configuration: 8,000 individuals, 6.4M surviving transactions, 180 fraud patterns}}}
+  \vspace{2pt}
+
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.44\textheight,keepaspectratio]{../plots/slide3_bottlenecks_headroom.pdf}
+  \end{center}
+  \vspace{1pt}
+
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \textbf{Background traffic \& CSV export dominate (78\%):} 11 background patterns (\textbf{84.5\,s}) and writing 12.8M CSV rows (\textbf{48.2\,s}) take most runtime --- entities, clusters, and 180 fraud patterns take just \textbf{2.0\% (3.4\,s)}.
+    \item \textbf{Unused full-graph copy doubles peak RAM:} after writing CSVs, Tide copies the graph for optional GraphML/Gpickle exports even when both are off (\textbf{+25\,s}, \textbf{+3.7\,GB} $\Rightarrow$ \textbf{4.8 $\to$ 8.5\,GB}).
+    \item \textbf{Non-breaking verification (\textcolor{USITeal}{1.85$\times$ faster, $-$38\% RAM}):} skipping the unused copy, faster log-normal sampling, and buffered CSV writes cut runtime \textbf{171\,s $\to$ 92\,s} with \textbf{100\% identical outputs}.
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+% SLIDE 5: Generated Dataset Summary Statistics (~50 s)
+% ============================================================================
+\begin{frame}{5. Generated Dataset Summary (Default 8k Run)}
+  \vspace{-5pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.242\textwidth}
+      \begin{statpill}[USIBlue]
+        {\small\textbf{36,629 Nodes}}\\[-1pt]
+        {\scriptsize Exact Table 6 match}
+      \end{statpill}
+    \end{column}
+    \begin{column}{0.242\textwidth}
+      \begin{statpill}[USISlate]
+        {\small\textbf{6.39M Tx Edges}}\\[-1pt]
+        {\scriptsize Paper: 7.64M (90 vs.\ 180)}
+      \end{statpill}
+    \end{column}
+    \begin{column}{0.242\textwidth}
+      \begin{statpill}[USIOrange]
+        {\small\textbf{0.10\% Illicit}}\\[-1pt]
+        {\scriptsize 984:1 (Paper: 959:1)}
+      \end{statpill}
+    \end{column}
+    \begin{column}{0.242\textwidth}
+      \begin{statpill}[USITeal]
+        {\small\textbf{100\% Exact CSVs}}\\[-1pt]
+        {\scriptsize Same seed = same file}
+      \end{statpill}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.47\textheight,keepaspectratio]{../plots/slide4_dataset_overview.pdf}
+  \end{center}
+  \vspace{1pt}
+
+  \begin{bannerbox}
+    \footnotesize
+    \textbf{Calibration Match:} Shares (\textbf{68\%} payment, \textbf{12\%} transfer, \textbf{11\%} deposit, \textbf{8\%} withdrawal) and medians (\textbf{\$46 / \$212 / \$220 / \$130}) match Paper Tables 4--5.
+    \textbf{\textcolor{USIOrange}{Audit catch:}} Tide's bundled stats script double-counts active accounts, overstating mean degree \textbf{2.8$\times$} (1,280 vs.\ true \textbf{464}).
+  \end{bannerbox}
+\end{frame}
+
+% ============================================================================
+% SLIDE 6: Limitations & Critical Assessment (Team Closing, ~40 s)
+% ============================================================================
+\begin{frame}{6. Limitations \& Critical Assessment}
+  \vspace{-3pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{cleanbox}[USIBlue]{Modeling \& Evaluation (Paper \S5.2.3)}
+        \begin{itemize}\setlength{\itemsep}{5pt}
+          \item \textbf{No real AML ground truth:} privacy laws prevent validation on real bank logs $\Rightarrow$ \alert{\textbf{assumption circularity}} (detectors may simply re-learn Tide's rules).
+          \item \textbf{Narrow fraud scope:} covers only 5 typologies; ML benchmark scores are not broken down by pattern.
+          \item \textbf{U.S.-centric calibration:} built on U.S.\ Fed \& wage data; cash deposit amounts remain an unvalidated assumption.
+        \end{itemize}
+      \end{cleanbox}
+    \end{column}
+
+    \begin{column}{0.488\textwidth}
+      \begin{cleanbox}[USIOrange]{Implementation \& Engineering (Our Audit)}
+        \begin{itemize}\setlength{\itemsep}{5pt}
+          \item \textbf{Simple-graph overwrites:} silently erases \textbf{21--32\%} of transactions and \textbf{15--28\%} of fraud edges, doubling the fraud rate vs.\ target and adding mild year-end bias.
+          \item \textbf{Memory \& scaling traps:} an unused graph copy pushes 8k RAM to \textbf{8.5\,GB}; a hidden $N^2$ shuffle will slow much larger runs.
+          \item \textbf{Minor code bugs:} bundled stats script inflates mean degree \textbf{2.8$\times$}, and customer names ignore custom random seeds.
+        \end{itemize}
+      \end{cleanbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{6pt}
+  \begin{bannerbox}
+    \footnotesize\centering
+    \textbf{Takeaway:} Tide is a strong, reproducible testbed for controlled AML experiments --- but model scores must be interpreted alongside \textbf{both its encoded fraud assumptions and its edge-overwrite behavior}.
+  \end{bannerbox}
+\end{frame}
+
+% ============================================================================
+% APPENDIX: Q&A BACKUP SLIDES (not counted in 6-slide total)
+% ============================================================================
+\appendix
+
+% BACKUP A: Edge Overwrites & Calibration Trade-offs
+\begin{frame}{Backup A (Q\&A): Edge Overwrites \& Calibration Trade-offs}
+  \vspace{-4pt}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.45\textheight,keepaspectratio]{../plots/slide_backup_collisions.pdf}
+  \end{center}
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{cleanbox}[USIOrange]{Why Removing Overwrites Breaks Paper Table 6}
+        Allowing parallel edges keeps all 8.7M generated transactions (+26\%), which \textbf{halves the realized fraud rate (0.10\% $\to$ $\sim$0.05\%)}, changes degree distributions, and breaks NetworkX export compatibility.
+      \end{cleanbox}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \begin{cleanbox}[USIBlue]{What If We Also Fix the $N^2$ Shuffle?}
+        Replacing the per-fraudster full shuffle with $O(k)$ random sampling cuts 8k runtime further (\textbf{92\,s $\to$ 74\,s}, \textbf{2.30$\times$} vs.\ default) with statistically identical distributions (two-sample KS $p = 1.00$), changing only the random stream.
+      \end{cleanbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% BACKUP B: Theoretical Struct Memory & Multi-Core Parallelism (Q&A Only)
+\begin{frame}{Backup B (Q\&A): Compact Struct Memory \& Multi-Core Parallelism}
+  \vspace{-4pt}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.48\textheight,keepaspectratio]{../plots/slide_backup_struct_parallel.pdf}
+  \end{center}
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{cleanbox}[USIBlue]{Why Python Graph Memory Is $\sim$12--18$\times$ Higher}
+        Python's \texttt{nx.DiGraph} allocates nested dicts plus boxed objects (\texttt{datetime}, \texttt{timedelta}, \texttt{float}) totaling \textbf{$\sim$740\,B/tx} (\textbf{4.8\,GB}). A lossless \textbf{40-byte fixed record} needs \textbf{0.26\,GB} flat or \textbf{0.38\,GB} with a lookup index.
+      \end{cleanbox}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \begin{cleanbox}[USIOrange]{Multi-Core Ceiling (Amdahl's Law, 8 Cores)}
+        Assuming no GIL and independent per-chunk random streams: serial merging into one graph (\textbf{25\% serial}) caps 8-core speed at \textbf{$\sim$31\,s (2.9$\times$, limit 4$\times$)}; splitting by source account (\textbf{6\% serial}) reaches \textbf{$\sim$16\,s (5.6$\times$)}.
+      \end{cleanbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% BACKUP C: Exact 40-Byte Record Layout, Amdahl Breakdown & Code Reference
+\begin{frame}{Backup C (Q\&A): 40-Byte Record Layout \& Code Audit Map}
+  \vspace{-5pt}
+  {\footnotesize\textbf{Lossless Transaction Record --- 40 Bytes Aligned ($\sim$1.6 transactions per 64\,B CPU cache line)}}
+  \vspace{2pt}
+  \begin{center}
+  \begin{tikzpicture}[scale=1.0]
+    \def\u{0.32} % 40 bytes = 12.8 cm
+    \def\h{0.64}
+    \filldraw[fill=USIBlue!20, draw=USIBlue!80]     (0*\u,0)  rectangle (8*\u,\h)  node[midway,align=center,font=\scriptsize]{\textbf{timestamp}\\[-1pt]\tiny\texttt{int64} (8\,B)};
+    \filldraw[fill=USITeal!20, draw=USITeal!80]     (8*\u,0)  rectangle (16*\u,\h) node[midway,align=center,font=\scriptsize]{\textbf{amount}\\[-1pt]\tiny\texttt{float64} (8\,B)};
+    \filldraw[fill=USIBlue!14, draw=USIBlue!80]     (16*\u,0) rectangle (24*\u,\h) node[midway,align=center,font=\scriptsize]{\textbf{time\_since\_prev}\\[-1pt]\tiny\texttt{int64} (8\,B)};
+    \filldraw[fill=USIOrange!20, draw=USIOrange!80] (24*\u,0) rectangle (28*\u,\h) node[midway,align=center,font=\scriptsize]{\textbf{src}\\[-1pt]\tiny\texttt{u32} (4\,B)};
+    \filldraw[fill=USIOrange!12, draw=USIOrange!80] (28*\u,0) rectangle (32*\u,\h) node[midway,align=center,font=\scriptsize]{\textbf{dest}\\[-1pt]\tiny\texttt{u32} (4\,B)};
+    \filldraw[fill=USIPurple!22, draw=USIPurple!80] (32*\u,0) rectangle (36*\u,\h) node[midway,align=center,font=\scriptsize]{\textbf{flags}\\[-1pt]\tiny 4$\times$\texttt{u8}};
+    \filldraw[fill=USIGrey!15, draw=USIGrey!70]     (36*\u,0) rectangle (40*\u,\h) node[midway,align=center,font=\scriptsize]{\textbf{pad}\\[-1pt]\tiny 4\,B};
+    \foreach \x in {0,8,16,24,28,32,36,40} {
+      \node[below, font=\tiny, text=USIGrey] at (\x*\u, -0.04) {\x};
+    }
+    \node[right, font=\tiny, text=USIGrey] at (40*\u + 0.08, -0.15) {bytes};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-1pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.535\textwidth}
+      \footnotesize
+      \textbf{Amdahl Stage Split from 92.3\,s (8 Cores)}
+      \vspace{2pt}
+      {\scriptsize\setlength{\tabcolsep}{3.0pt}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Stage (8k Default)} & \textbf{Time} & \textbf{Single Graph} & \textbf{Split Accts} \\
+        \midrule
+        Init + Clusters + Fraud & 3.4\,s & Serial & Serial \\
+        Background Generation & $\sim$52.7\,s & Parallel & Parallel \\
+        Edge Dedup / Merge & $\sim$13.2\,s & \alert{Serial} & \textcolor{USIBlue}{Parallel} \\
+        Homophily Metrics & 9.4\,s & Parallel & Parallel \\
+        CSV Format + Disk & 13.6\,s & 7.5P / 6.1S & 11.5P / 2.1S \\
+        \midrule
+        \textbf{Serial Share ($1-f$)} & \textbf{92.3\,s} & \textbf{24.6\%} & \textbf{6.0\%} \\
+        \textbf{Projected 8-Core Time} & --- & \textbf{31\,s (2.9$\times$)} & \textbf{16\,s (5.6$\times$)} \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+
+    \begin{column}{0.445\textwidth}
+      \begin{cleanbox}[USISlate]{Code Audit Reference (For Q\&A)}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Simple graph:} \texttt{graph\_generator.py:46} (\texttt{nx.DiGraph})
+          \item \textbf{Sequential runner:} \texttt{utils/threading.py:49}
+          \item \textbf{Quadratic shuffle:} \texttt{fraudster\_background.py:131}
+          \item \textbf{Unused full copy:} \texttt{main.py:410--423}
+          \item \textbf{Degree bug (2.8$\times$):} \texttt{dataset\_statistics.py:160}
+          \item \textbf{Hardcoded Faker seed:} \texttt{utils/faker\_instance.py:30}
+        \end{itemize}
+      \end{cleanbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

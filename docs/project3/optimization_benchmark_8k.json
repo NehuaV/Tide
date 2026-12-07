@@ -1,0 +1,185 @@
+{
+  "individuals": 8000,
+  "seed": 42,
+  "runs": {
+    "upstream": {
+      "mode": "upstream",
+      "individuals": 8000,
+      "seed": 42,
+      "nodes_in_graph": 36653,
+      "edges_in_graph": 6414493,
+      "fraud_edges_yielded": 7682,
+      "timings_s": {
+        "1a_init_entities": 1.014,
+        "1b_build_clusters": 0.087,
+        "2_3_inject_fraud": 2.306,
+        "4_background_tx": 84.504,
+        "5a_homophily": 9.428,
+        "5b_export_csv_json": 48.189,
+        "5c_dead_copy": 25.1,
+        "total_cli_s": 170.628
+      },
+      "rss_before_5c_mib": 4552.75,
+      "peak_rss_mib": 8066.25,
+      "homophily": {
+        "edge_homophily": 0.49725,
+        "fraud_homophily": 0.173928,
+        "fraud_node_ratio": 0.152539,
+        "fraud_edge_ratio": 0.001015,
+        "edge_label_class_1": 0.002617
+      },
+      "hashes": {
+        "generated_nodes.csv": "ac149c7410cadc1b5eda9406318c4c47d9fa6c10cbef1ec6cc9cc511ecad30c3",
+        "generated_edges.csv": "f7fc1e9b1f189b63239facb64b7115dfea9e6bdd35f2adb137e178d7f036ed68",
+        "generated_transactions.csv": "d986e4ebb00e67f4367ebfeba3f7bbc187975636fad704389594b5164d90bfae",
+        "generated_patterns.json_canonical": "cffd4e5c08bb7deae266bdc2e9f00c42d2c2801c774fa31e361e8d766f5f58cf"
+      }
+    },
+    "opt_exact": {
+      "mode": "opt_exact",
+      "individuals": 8000,
+      "seed": 42,
+      "nodes_in_graph": 36653,
+      "edges_in_graph": 6414493,
+      "fraud_edges_yielded": 7682,
+      "timings_s": {
+        "1a_init_entities": 1.036,
+        "1b_build_clusters": 0.088,
+        "2_3_inject_fraud": 2.306,
+        "4_background_tx": 65.894,
+        "5a_homophily": 9.379,
+        "5b_export_csv_json": 13.586,
+        "5c_dead_copy": 0.0,
+        "total_cli_s": 92.29
+      },
+      "rss_before_5c_mib": 4650.14,
+      "peak_rss_mib": 4970.89,
+      "homophily": {
+        "edge_homophily": 0.49725,
+        "fraud_homophily": 0.173928,
+        "fraud_node_ratio": 0.152539,
+        "fraud_edge_ratio": 0.001015,
+        "edge_label_class_1": 0.002617
+      },
+      "hashes": {
+        "generated_nodes.csv": "ac149c7410cadc1b5eda9406318c4c47d9fa6c10cbef1ec6cc9cc511ecad30c3",
+        "generated_edges.csv": "f7fc1e9b1f189b63239facb64b7115dfea9e6bdd35f2adb137e178d7f036ed68",
+        "generated_transactions.csv": "d986e4ebb00e67f4367ebfeba3f7bbc187975636fad704389594b5164d90bfae",
+        "generated_patterns.json_canonical": "cffd4e5c08bb7deae266bdc2e9f00c42d2c2801c774fa31e361e8d766f5f58cf"
+      }
+    },
+    "opt_full": {
+      "mode": "opt_full",
+      "individuals": 8000,
+      "seed": 42,
+      "nodes_in_graph": 36653,
+      "edges_in_graph": 6414866,
+      "fraud_edges_yielded": 7682,
+      "timings_s": {
+        "1a_init_entities": 1.036,
+        "1b_build_clusters": 0.088,
+        "2_3_inject_fraud": 2.323,
+        "4_background_tx": 47.589,
+        "5a_homophily": 9.38,
+        "5b_export_csv_json": 13.741,
+        "5c_dead_copy": 0.0,
+        "total_cli_s": 74.157
+      },
+      "rss_before_5c_mib": 4670.98,
+      "peak_rss_mib": 4977.42,
+      "homophily": {
+        "edge_homophily": 0.496659,
+        "fraud_homophily": 0.17331,
+        "fraud_node_ratio": 0.152539,
+        "fraud_edge_ratio": 0.001014,
+        "edge_label_class_1": 0.002546
+      },
+      "hashes": {
+        "generated_nodes.csv": "ac149c7410cadc1b5eda9406318c4c47d9fa6c10cbef1ec6cc9cc511ecad30c3",
+        "generated_edges.csv": "14734294af3ee3756482a3f6f5ea2995320316f906d0e96bbed52d320fb2395c",
+        "generated_transactions.csv": "327c56f7917a74ef55f038ee492b309f3bd208332c0be0e41fd1578e9f0af2ea",
+        "generated_patterns.json_canonical": "cffd4e5c08bb7deae266bdc2e9f00c42d2c2801c774fa31e361e8d766f5f58cf"
+      }
+    }
+  },
+  "hash_identity_vs_upstream": {
+    "opt_exact": {
+      "generated_nodes.csv": true,
+      "generated_edges.csv": true,
+      "generated_transactions.csv": true,
+      "generated_patterns.json_canonical": true
+    },
+    "opt_full": {
+      "generated_nodes.csv": true,
+      "generated_edges.csv": false,
+      "generated_transactions.csv": false,
+      "generated_patterns.json_canonical": true
+    }
+  },
+  "opt_full_statistical_equivalence": {
+    "tx_count_base": 6385895,
+    "tx_count_opt": 6386268,
+    "tx_count_rel_diff_pct": 0.0058,
+    "fraud_tx_base": 6484,
+    "fraud_tx_opt": 6476,
+    "fraud_tx_rel_diff_pct": -0.1234,
+    "il_ratio_base_pct": 0.1015,
+    "il_ratio_opt_pct": 0.1014,
+    "amount_median_base": 66.09,
+    "amount_median_opt": 66.09,
+    "amount_mean_base": 539.13,
+    "amount_mean_opt": 538.83,
+    "fraud_amount_median_base": 2181.24,
+    "fraud_amount_median_opt": 2181.59,
+    "degree_mean_base": 464.14,
+    "degree_mean_opt": 464.17,
+    "degree_median_base": 268.0,
+    "degree_median_opt": 267.0,
+    "ks_all_amounts": {
+      "stat": 6.3e-05,
+      "pvalue": 1.0
+    },
+    "ks_fraud_amounts": {
+      "stat": 0.002178,
+      "pvalue": 0.999999999999997
+    },
+    "ks_node_degrees": {
+      "stat": 0.005197,
+      "pvalue": 0.8494350701788389
+    },
+    "per_type": {
+      "PAYMENT": {
+        "base_share_pct": 67.971,
+        "opt_share_pct": 67.966,
+        "base_median": 45.65,
+        "opt_median": 45.65,
+        "base_mean": 226.22,
+        "opt_mean": 225.24
+      },
+      "TRANSFER": {
+        "base_share_pct": 12.409,
+        "opt_share_pct": 12.416,
+        "base_median": 212.32,
+        "opt_median": 212.34,
+        "base_mean": 1849.97,
+        "opt_mean": 1853.15
+      },
+      "DEPOSIT": {
+        "base_share_pct": 11.189,
+        "opt_share_pct": 11.185,
+        "base_median": 220.0,
+        "opt_median": 220.0,
+        "base_mean": 977.93,
+        "opt_mean": 976.77
+      },
+      "WITHDRAWAL": {
+        "base_share_pct": 8.431,
+        "opt_share_pct": 8.433,
+        "base_median": 130.0,
+        "opt_median": 130.0,
+        "base_mean": 550.23,
+        "opt_mean": 550.21
+      }
+    }
+  }
+}
