@@ -19,7 +19,7 @@ Canonical synthesis for **USI Data Analytics for Fraud Detection (Fall 2026) —
 ## 2. Fraud Pattern Definitions, Risk Selection, Layering & Proportions *(Member 2 Primary)*
 - **Risk Scoring (`Tide.pdf` §4.2.1 Eq. 2 p. 9, Table 12 p. 30; `configs/graph.yaml:227-235`)**:
   $$\text{risk}(v) = \min\Big(\text{base\_risk} + \sum_k w_k \cdot I_k(v),\; 0.9\Big)$$
-  *(Note: `configs/graph.yaml:235` configures `max_score: 1.0`; verify exact clamping in `tide/entities/` for Member 2).* Excluded from exported ML features (`Table 15` p. 31).
+  The code clamps with `min(score, max_score)` (`tide/entities/individual.py:25-26`, `tide/entities/business.py:48-49`); the default is 0.9 but the supplied config sets 1.0 (`configs/graph.yaml:235`). Original-code generated scores reach at most 0.52 for individuals and 0.60 for businesses under the default config, so neither cap binds. The base score uses `base_risk` or 0.05 for both entity types, rather than the configured type-specific keys (`tide/entities/base.py:18-20`). Excluded from exported ML features (Table 15 p. 31).
 - **Entity Clustering (`Tide.pdf` §4.2.1 Eq. 3 pp. 9–10; `tide/utils/clustering.py:11-85`)**:
   - 6 single-factor clusters (`high_risk_countries`, `high_risk_business_categories`, `high_risk_age_groups`, `high_risk_occupations`, `high_paid_occupations`, `high_risk_score`) + `super_high_risk` ($\ge 3$ risk factors) + 3 composite clusters (`intermediaries`, `offshore_candidates`, `structuring_candidates`) + dynamic `legit` / `fraudulent`.
 - **5 AML Typologies (`Tide.pdf` §4.4, Table 13 p. 31; `tide/patterns/manager.py`, `configs/patterns.yaml`)**:
@@ -31,6 +31,66 @@ Canonical synthesis for **USI Data Analytics for Fraud Detection (Fall 2026) —
 - **Layering & Illicit Ratios (`Tide.pdf` §4.4.1, §4.7 Table 6; `configs/graph.yaml:192-201`)**:
   - Default layering adds `2–5` extra intermediate hops per major step, `1–48h` hop delay, `0.95–0.99` amount decay per hop (`tide/patterns/base.py:512-655`).
   - **Published ratios**: `LI = 0.10%` (`959:1` imbalance) vs. `HI = 0.19%` (`531:1`). Our `RUN-002` baseline reproduced **`0.1015%` (`983.87:1`)**.
+
+
+
+**E1 observed transaction shares (RUN-203):** original LI 6,484/6,385,895 = 0.10154% (target 0.05%); original HI 12,463/6,744,797 = 0.18478% (target 0.09%). Paper Table 6 reports 0.10% and 0.19%. Previously **patched** results with all five behavior changes were 0.11037% and 0.17435% (`../M2_EXPERIMENT_RESULTS.md`); these are different implementations. The **fixed multigraph-only** comparison isolates the budget shortfall from parallel-edge overwrites: it retains 8,157,967 background transactions against a 15,356,318 budget and still yields 0.09408% fraud transactions (RUN-209, RUN-210). Thus underfill alone is sufficient to miss the target in that comparison. The separate original `DiGraph` run can also lose edges, and the exact underfill/overwrite contributions in that run are not isolated. `plots/m2_patterns.pdf` shows five LI instances, with layering marked from metadata and roles inferred (`experiments/m2_pattern_figure.py`, RUN-203); crop/enlarge the overview for a slide.
+
+
+**E2 pattern sweep (RUN-204):** At 45/90/180/320 requested patterns, original-code transaction fraud shares were 0.08520% / 0.18354% / 0.37888% / 0.65198% without a target and 0.09754% / 0.10688% / 0.11843% / 0.13800% with the 0.05% target. `plots/m2_share_vs_patterns.pdf` compares shares and target budgets with surviving background; those original-code E2 bars alone combine underfill and overwrites. The separate fixed multigraph-only E1 experiment demonstrates substantial underfill without overwrites (RUN-209, RUN-210). **Original-code timing check (RUN-203):** all 35 LI and all 61 HI RFM patterns contain at least one withdrawal before the last recorded non-layering inflow to that account; this does not establish an overdraft (`experiments/m2_pattern_check.py`).
+
+
+**E3 layering sweep (RUN-205):** With no target, original-code off/default/deep settings gave transaction fraud shares 0.07027% / 0.37888% / 0.56650%. Three types invoke the extra helper; U-turn and Synchronised sample averages may still change as random draws change. The default/deep unambiguous chain subsets average about 4.5/6.8–7.0 hops, respectively; reused endpoints make these subsets incomplete. `plots/m2_layering.pdf` shows yielded transactions per instance.
+
+
+**Findings register (original code unless labelled otherwise):**
+
+- **F1 — Extra layering:** Only Overseas, Rapid and Front call the helper; U-turn's chain is inherent. E3 confirms different instance averages but random draws also change (RUN-205; `tide/patterns/repeated_overseas_transfers.py:352`, `tide/patterns/rapid_fund_movement.py:278`, `tide/patterns/front_business_activity.py:223`; paper Table 13 p. 31).
+- **F2 — Front cycles:** Code reads legacy deposit keys (`tide/patterns/front_business_activity.py:143-151`), and RUN-207 finds 24/34 within the configured 8–20 range; the audit is partial.
+- **F3 — Risk base/cap:** The original uses the shared fallback base and the configured cap, not type-specific bases (see risk scoring above; `tide/entities/base.py:18-20`).
+- **F4 — Unused probability:** `base_fraud_probability_if_considered` is present in `configs/graph.yaml:243`; a repository search found no reader in `tide/` or `main.py`. Actual candidate mixing reads `high_risk_ratio` (`tide/patterns/base.py:327-329`). This is a code-search finding.
+- **F5 — Broad country cluster:** Country constants list 24 countries, 16 high risk (`tide/utils/constants.py:1,88`); the RUN-203 original LI/HI logs show 6,007 high-risk-country entities out of 9,142 eligible entities. The ratio is not the fraction of selected fraud participants.
+- **F6 — Node labelling:** Original injection labels every edge endpoint (`tide/graph_generator.py:252-263`), including cash and intermediaries; the alternative rule is a labelled wrapper fix (DEC-204).
+- **F7 — RFM timing:** Original LI and HI evidence and precise definitions are in RUN-203; a withdrawal before the last inflow does not prove an overdraft (`tide/patterns/rapid_fund_movement.py:253,324-328`).
+- **F8 — Overseas specifics:** ROT's original implementation makes individual-origin deposits and selects periodic transfer timing (`tide/patterns/repeated_overseas_transfers.py:240-251,271-294`); scaling and later clipping make the target approximate (`tide/patterns/repeated_overseas_transfers.py:325-350`). RFM country selection is a code-reading finding, not an empirical origin guarantee.
+- **F9 — U-turn:** The return account is the originator's other account and hop fees are hard-coded 1–3% (`tide/patterns/u_turn_transactions.py:172-173,301-303,316-317`). The paper also describes return to the source entity (§5.1.4), so that alone is not a contradiction.
+- **F10 — Parameter drift:** Paper Table 13 p. 31 and §4.4.5 p. 14 differ from current `configs/patterns.yaml` in overseas destination and synchronised coordinator counts and time windows; RFM source counts and inflow counts are different quantities and should not be compared one-to-one.
+- **F11 — Non-random config:** The shipped non-random entries include 901 U-turns and omit Synchronised (`configs/graph.yaml:180-189`); random mode is enabled, so those entries do not determine the current runs (`tide/graph_generator.py:187-221`).
+- **F12 — Requested versus injected:** Empty patterns are skipped (`tide/graph_generator.py:252-253`); all E1–E3 runs in RUN-203–205 injected their requested counts, which does not establish that this always happens.
+- **F13 — High-score threshold:** E4 high logged zero accounts from the high-risk-score cluster and its threshold is 0.70 (`configs/m2_e4_high.yaml:275`; RUN-206). Its config differs from E4 low in several ways; the two runs do not isolate a causal effect. The alternative offshore score criterion is also 0.7 (`tide/utils/clustering.py:57-68`).
+
+
+**E4b factorial sweep (RUN-208):** At risk-pool mixes 15% / 40% / 80%, original-code node fraud homophily with random intermediaries was 0.535565 / 0.567848 / 0.525829; with clustered intermediaries it was 0.472818 / 0.471120 / 0.460934. Edge class-1 values were respectively 0.001869 / 0.001959 / 0.001756 versus 0.001881 / 0.001927 / 0.002056. Each cell has one seed, and the ratios describe candidate sampling, not guaranteed final participant fractions.
+
+
+**Fix A/B (RUN-209):** Original LI fraud share was 0.10154%; **fixed multigraph-only** was 0.09408%, and **all fixes** was 0.11037%. The original graph fraud-node ratio 15.2539% fell to 4.4089% with the **fixed label rule** alone. The Front Business deposit-cycle fix changed the observed range from 5–15 to 8–20. See `plots/m2_fix_ab.pdf`; changing labels and patterns can alter later background generation, so the one-seed comparisons are not fully isolated causal decompositions.
+
+
+**Partial constraint audit (RUN-207):** In original LI, 24/34 Front Business instances met the configured 8–20 deposit cycles, while 35/35 Rapid withdrawal counts, 30/30 Overseas deposit counts and 31/31 Synchronised deposit counts were within their respective configured limits. All 31 Synchronised deposit windows were at most 3 hours and all 30 identifiable Overseas transfer-start sequences used a 7-, 14- or 30-day period. All 50 U-turns met configured intermediary counts and observed final return ratios. This is not an overall compliance score: camouflage branch labels and pre-layering amounts are not exported, and several other timing/ratio checks remain unassessed. Range overlap does not prove a camouflage draw.
+
+**Member 2 figure provenance:**
+
+| Figure | Source | Run | Takeaway |
+|---|---|---|---|
+| `plots/m2_patterns.pdf` | `experiments/m2_pattern_figure.py` | RUN-203 | Five inferred-role examples with recorded layering; crop/enlarge for presentation. |
+| `plots/m2_layering.pdf` | `experiments/m2_layering_figure.py` | RUN-205 | Per-instance yielded transaction counts vary with extra layering. |
+| `plots/m2_share_vs_patterns.pdf` | `experiments/m2_share_figure.py` | RUN-204 | Targeted and untargeted observed transaction shares vary across the sweep. |
+| `plots/m2_homophily.pdf` | `experiments/m2_homophily_figure.py` | RUN-206, RUN-208 | E4 (8,000) and E4b (2,000) are separated; compare configurations within each scale. |
+| `plots/m2_fix_ab.pdf` | `experiments/m2_fix_ab_figure.py` | RUN-203, RUN-209 | Label and multigraph fixes are labelled comparisons against original code. |
+| `plots/m2_m2_e1_li_distributions.pdf` | `experiments/m2_distribution_plots.py` | RUN-203 | Active-node degree and nominal mixed-currency transaction amounts. |
+
+### Selection, limitations and Q&A (Member 2)
+- **Risk weights and selection (code reading):** Paper Eq. 2 and Table 12 p. 30 give base 0.05/0.10 for individual/business, age 0.15, occupation 0.12, business category 0.25, small company 0.10, and jurisdiction 0.20. The code's default candidate-pool mix is 40% from the union of named risk clusters (`tide/patterns/base.py:306-360`); the general pool may overlap, and structural constraints apply afterward. Therefore this is neither a guaranteed 40% of final participants nor score-proportional sampling. The candidate scan itself is not constant time.
+- **Injection and target (code reading):** Patterns are injected before background; empty pattern results are skipped and original labels include all endpoints (`tide/graph_generator.py:242-263,558-590`). For a positive target, the requested background budget is `int(fraud / target) - fraud`; a warning compares the rate-derived estimate but the full budget is passed onward (`tide/graph_generator.py:564-590`). A budget is not a guarantee of achieved share.
+- **Layering scope (code reading):** The helper is called by Repeated Overseas, Rapid Fund Movement and Front Business (`tide/patterns/repeated_overseas_transfers.py:352`, `tide/patterns/rapid_fund_movement.py:278`, `tide/patterns/front_business_activity.py:223`). U-turn already has a chain; Synchronised does not invoke the extra helper. This distinction is compatible with the paper's inherent-layering wording (Table 13 p. 31).
+- **Configured pattern details (code/config):** Repeated Overseas has 5–12 deposits, 15–40 transfers and 4–8 destination entities; Rapid Movement 10–20 inflows and 5–12 withdrawals; Front Business config specifies 8–20 deposit cycles but the original reads other keys and defaults to 5–15 (`tide/patterns/front_business_activity.py:143-147`); U-turn has 4–8 intermediaries; Synchronised has 5–12 coordinators in a 3-hour window (`configs/patterns.yaml`). These are parameters, not guaranteed realized counts. Table 13 p. 31 uses some different quantities and older ranges; sender count and inflow count are not interchangeable.
+- **Evidence status:** RUN-201 verifies the wrapper gates. RUN-203–205 and RUN-207 provide original-code experiment and pattern checks, including F7: all 35 LI and 61 HI Rapid instances had a withdrawal before the last recorded non-layering inflow to that account. This ordering does not establish an overdraft. Other findings remain code-reading conclusions or are supported only by explicitly labelled fixed comparisons; the E6 audit cannot recover hidden draws from JSON. The high-homophily configuration differs in its weights; maxima reported there are not default-config maxima.
+- **Why inject fraud first?** To construct the patterns before background and size a background budget from the fraud count (paper §3.2; `tide/graph_generator.py:558-590`).
+- **Is the share validated?** The share is configurable and the achieved share can differ; the paper acknowledges limited validation against real labelled data (§5.2.3 p. 27). Use transaction edges as the denominator (RUN-002).
+- **Can a detector exploit leakage?** The paper excludes risk score and other risky features (Table 15 p. 31); amount and cash patterns can still provide signals, motivating counter-leakage background patterns (Table 14 p. 31).
+- **What does homophily mean?** Distinguish node-label fraud homophily and edge-label class-1 homophily, both reported in the generator log (`main.py`); they answer different questions about labels in graph neighborhoods.
+- **Why did the risk-base fix leave the graph unchanged?** In this single seed-42 LI comparison, the **fixed risk-base-only** run changes the risk scores of all 1,142 exported business nodes, shifting their observed range from 0.05–0.60 to 0.10–0.65. All other node fields and the recorded cluster sizes match, and the edge and transaction CSVs are byte-identical (RUN-209, RUN-210). This is an empirical result for this configuration, not a guarantee for different thresholds or seeds.
+- **What changes are being compared?** The isolated wrapper can retain parallel edges, revise fraud-node labels, use type-specific risk bases, honor front-business cycle keys, and repair age-cluster comparisons. Headline runs retain original behavior; all five modifications are explicitly labelled fixed (DEC-202–204).
 
 ---
 

@@ -142,3 +142,122 @@ Canonical Architecture & Experimental Decision Records (ADR format) per `AGENTS.
   3. Updated `slides/member3_slides.tex` (Slide 2 table/box, Slide 6 bullet, Backup A card), `slides/member3_script.md`, and `docs/project3/REPORT_AND_SLIDES_KB.md` to match all 5 verified findings.
 - **Alternatives Considered & Why Rejected:** Keeping `account_36652` in Slide 5b or leaving the inaccurate "overwrites double/halve fraud rate" explanation in Backup A / Slide 6 (rejected because independent verification proved both claims false).
 - **Downstream Impact:** Ensures zero contradiction between Member 2's and Member 3's slides ahead of the Tue Dec 8 rehearsal.
+
+---
+
+## DEC-201: Create the Member 2 environment
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Environment
+- **Status:** Accepted
+- **Context:** DEC-001 specifies a Python 3.12 analysis stack; `tide/utils/random_instance.py:12` requires NumPy.
+- **Decision:** Created `.venv` with Homebrew Python 3.12.13 and installed the DEC-001 named packages plus pytest and editable Tide. The principal package versions match DEC-001: NumPy 2.5.5, pandas 3.1.2, SciPy 1.18.1, psutil 7.2.2, matplotlib 3.11.2, seaborn 0.13.2, Jupyter 1.1.1, ipykernel 7.4.0, setuptools 84.2.1. No forex-python; currency conversion is disabled.
+- **Alternatives Considered & Why Rejected:** The old Member 2 virtual environment uses Python 3.14 and lacks the full profiling stack.
+- **Downstream Impact:** Run scripts use `.venv/bin/python`; network access was needed to install packages.
+
+## DEC-202: Apply comparison patches in memory
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Wrapper
+- **Status:** Accepted
+- **Context:** `main.py` runs its CLI under `__main__`, and existing Tide files must remain unchanged.
+- **Decision:** `experiments/m2_run.py` transforms selected source lines in memory via an import loader, checks the old text at every transformed location, and executes the similarly transformed `main.py` under `__main__`. The patch fragments were extracted from Member 2's `bd0021c..4063add`, excluding the sorted-list changes. `PYTHONHASHSEED=0` fixes set iteration for cross-process comparisons; RNG seed remains 42. `--fix all` selects all five behavior changes.
+- **Alternatives Considered & Why Rejected:** Editing Tide or writing a patched copy risks changing the baseline. Unverified monkey patches can silently diverge from upstream.
+- **Downstream Impact:** Headline runs use annotation only; fixes are explicitly selected for comparison. If source lines change, the wrapper fails instead of silently applying a stale patch.
+
+## DEC-203: Annotate layering without changing draws
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Wrapper
+- **Status:** Accepted
+- **Context:** `tide/patterns/base.py:634` creates layering transactions; the exporter derives transaction columns from the dataclass.
+- **Decision:** Transform the dataclass definition before import, default `is_layering` to false, set it on layering hops, and add it to pattern JSON. `--no-annotate` suppresses all metadata changes. Gate results are in RUN-201.
+- **Alternatives Considered & Why Rejected:** Adding a dataclass attribute after import does not add an exporter field.
+- **Downstream Impact:** Annotated CSVs gain one column and pattern JSON gains one key per transaction.
+
+## DEC-204: Restrict comparison fraud-node labels
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Fraud labels
+- **Status:** Accepted
+- **Context:** `tide/graph_generator.py:255` labels every pattern-edge endpoint, including cash and layering intermediaries.
+- **Decision:** Only with `--fix label_rule`, label core endpoints and layering origins after excluding layering destinations and the cash account; require annotation. Original labels remain the default.
+- **Alternatives Considered & Why Rejected:** Changing the upstream generator would contaminate headline comparisons.
+- **Downstream Impact:** Fraud-node ratios from this flag are explicitly labelled fixed and cannot be compared as original-code measurements.
+
+## DEC-205: Configure focused Member 2 experiments
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Experimental design
+- **Status:** Accepted
+- **Context:** `tide/patterns/base.py:327-329,563` reads risk sampling and clustered-intermediary settings independently.
+- **Decision:** Copy the 18 existing Member 2 configs unchanged; create six 2,000-individual E4b configs varying high-risk ratio 0.15, 0.40, 0.80 and clustered intermediaries false/true, and a 300-individual gate with 60 patterns, target disabled and rate 0.2. Run large sets only under user control.
+- **Alternatives Considered & Why Rejected:** Reusing the old fixed outputs as headline results would conflate implementation changes with configuration effects.
+- **Downstream Impact:** Large E1–E4b and fix A/B outputs are pending; see the run script and RUN-201 for gate limitations.
+
+## DEC-206: Report transaction shares and preserve layering provenance
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Analysis and figures
+- **Status:** Accepted
+- **Context:** Generator fraud statistics count all graph edges (`tide/graph_generator.py:598-604`), whereas the team definition uses transaction edges; annotation is required to distinguish layering hops (DEC-203).
+- **Decision:** `experiments/m2_metrics.py` streams transaction CSVs, counts true fraud labels and total transactions, reads node counts and log homophily, and hashes outputs. It labels `transactions - fraud` as surviving background; the budget is based on yielded fraud. User executes large-file passes. `experiments/m2_pattern_figure.py` selects the smallest recorded LI instance of each type, uses inferred roles and recorded `is_layering`, and saves a vector PDF; role inference is not ground truth.
+- **Alternatives Considered & Why Rejected:** Graph-edge shares include ownership; treating yielded minus surviving edges as a total collision count would overstate what is known. Inferred layering from topology is ambiguous.
+- **Downstream Impact:** Transaction summary in `outputs/m2/summary/combined_summary.csv`; RUN-203 records values and plot provenance. Paper comparisons retain their stated denominators.
+
+## DEC-207: Compare E2 budgets to surviving background
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / E2 plots
+- **Status:** Accepted
+- **Context:** The target budget is computed before the background generators run (`tide/graph_generator.py:564-590`), while the simple directed graph can overwrite edges.
+- **Decision:** Plot configured target budget alongside surviving transaction count minus surviving fraud, and label the latter explicitly as surviving background. Show the observed transaction-only share separately. For the RFM timing check compare withdrawal timestamps with the last recorded non-layering inflow to the same account; do not infer balances or overdrafts.
+- **Alternatives Considered & Why Rejected:** Calling surviving edges the actual number generated or claiming their gap proves a single cause would conflate generator underfill with collisions.
+- **Downstream Impact:** `plots/m2_share_vs_patterns.pdf`, `experiments/m2_pattern_check.py`, RUN-203 and RUN-204.
+
+## DEC-208: Restrict E3 path measurements to unambiguous chains
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Layering analysis
+- **Status:** Accepted
+- **Context:** Pattern JSON marks individual layering hops but does not identify chains, and intermediary accounts may be reused.
+- **Decision:** `experiments/m2_chain_lengths.py` counts only roots with exactly one marked arrival and one possible subsequent transfer at each intermediary, consistent timestamps and no cycle; report retained and candidate counts with mean hop count. `experiments/m2_layering_figure.py` compares per-instance yielded transaction means by pattern type.
+- **Alternatives Considered & Why Rejected:** Assigning all transfers to chains would fabricate path identities when endpoints are reused.
+- **Downstream Impact:** RUN-205, `plots/m2_layering.pdf`, and any presentation of path lengths; selection bias remains possible.
+
+## DEC-209: Audit only identifiable pattern counts
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Pattern compliance
+- **Status:** Accepted
+- **Context:** Exported pattern JSON does not record the camouflage draw or identify individual layering chains, so some generator constraints cannot be reconstructed reliably.
+- **Decision:** Start with a labelled partial count audit of Front Business deposits, Rapid withdrawals, Overseas deposits, and Synchronised deposits against `configs/patterns.yaml`; leave other constraints explicitly unassessed. Retain the separate same-account timing check in RUN-203.
+- **Alternatives Considered & Why Rejected:** Treating an amount in a legitimate range as proof of a camouflage draw, or guessing chain membership, would invent hidden provenance.
+- **Downstream Impact:** `experiments/m2_pattern_compliance.py`, RUN-207; E6 is not complete until the remaining applicable constraints are assessed or their unobservability justified.
+
+## DEC-210: Count degree per unique active node
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Distribution figure
+- **Status:** Accepted
+- **Context:** RUN-008 identified multiset-union inflation in an older degree helper. Transaction edges, not ownership edges, are the agreed denominator.
+- **Decision:** Stream transaction CSV once; count both endpoints per transaction in a node-keyed counter, including only nodes incident to a transaction, and histogram amounts separately by transaction label. Use nominal amount units because currencies are mixed and currency conversion was disabled.
+- **Alternatives Considered & Why Rejected:** Using the old `dataset_statistics.py` degree calculation overcounts repeated nodes (RUN-008); interpreting nominal values as a single converted currency would be misleading.
+- **Downstream Impact:** `experiments/m2_distribution_plots.py`, `plots/m2_m2_e1_li_distributions.pdf`, RUN-203 supplement.
+
+## DEC-211: Guard wrapper insertion anchors
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Wrapper robustness
+- **Status:** Accepted
+- **Context:** A zero-line insertion has no old text to compare, so checking only replaced lines would not catch upstream changes near the annotation insertion points.
+- **Decision:** Check both original neighboring lines for each in-memory insertion before applying it; fail closed if either changes. This adds no generation or random draws. The existing selected-patch and behavioral tests passed after the guard was added.
+- **Alternatives Considered & Why Rejected:** Blindly inserting by old line number can silently patch an unrelated location after source drift.
+- **Downstream Impact:** `experiments/m2_run.py`; outputs in RUN-201 and RUN-203–209 were produced before this fail-closed guard was added, but the guard does not alter transformed source when anchors match.
+
+## DEC-212: Keep cleanup explicit and accept E4b run names
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Run management
+- **Status:** Accepted
+- **Context:** `experiments/m2_run_all.sh` reserves deletion for its interactive opt-in cleanup subcommand; its original run-name expression omitted E4b names.
+- **Decision:** Permit the `m2_e4b_...` names in that subcommand while keeping the LI baseline protected and `rm -i` interactive. No cleanup was performed.
+- **Alternatives Considered & Why Rejected:** Automatically deleting raw output after analysis would remove user data without an explicit choice.
+- **Downstream Impact:** Optional cleanup syntax `bash experiments/m2_run_all.sh cleanup m2_e4b_r15_ci0`; no experiment results changed.
+
+## DEC-213: Separate homophily comparisons by graph scale
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2 / Figures and interpretation
+- **Status:** Accepted
+- **Context:** E4 uses 8,000 individuals and changes several settings (RUN-206); E4b uses 2,000 and crosses two settings (RUN-208). Their raw homophily levels are not directly attributable to a single setting.
+- **Decision:** Render E4 and E4b in separate, explicitly labelled columns, each with separate axes for node and edge measures, and include a caption directing comparisons within each scale. The two columns have independent axis scales.
+- **Alternatives Considered & Why Rejected:** Placing both families on the same axis invites an unsupported interpretation of the large cross-scale difference as an effect of risk selection or clustering.
+- **Downstream Impact:** `experiments/m2_homophily_figure.py`, `plots/m2_homophily.pdf`, and the Member 2 figure registry.
