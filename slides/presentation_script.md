@@ -7,7 +7,7 @@
 
 ---
 
-## Act I — Member 1: Building the Normal World `[0:00 – 4:40]`
+## Part 1 — Member 1: Building the Normal World `[0:00 – 4:40]`
 
 ### Title & Slide 1 — Real AML Data Is Locked Away — Does Tide Build a Realistic Substitute? `[0:00 – 0:50]`
 *(Start on Title, advance cleanly to Slide 1 after greeting)*
@@ -16,10 +16,10 @@
 
 That creates a subtle danger: if a simulator leaks shortcuts or harbors silent bugs, a model scoring 99% on it may simply be learning the generator's assumptions, not real crime.
 
-So today we ask one question: **Can we trust fraud models evaluated on Tide?** Instead of just summarizing the paper, we audited the code and ran controlled experiments across three acts—Normal World, Hidden Crime, and Under the Hood—all anchored to one **8,000-person baseline**: 36,629 nodes, 6.39 million transactions, and **0.10% laundering**, roughly **1 in 1,000**."
+So today we ask one question: **Can we trust fraud models evaluated on Tide?** Instead of just summarizing the paper, we audited the code and ran controlled experiments across three parts—Normal World, Hidden Crime, and Under the Hood—all anchored to one **8,000-person baseline**: 36,629 nodes, 6.39 million transactions, and **0.10% laundering**, roughly **1 in 1,000**."
 
 ### Slide 2 — Normal Traffic Mixes 4 Everyday Drivers with 7 Anti-Cheating Decoys `[0:50 – 1:55]`
-"Let's start in Act I with normal banking. Tide generates legitimate traffic using **11 weighted background patterns**.
+"Let's start in Part 1 with normal banking. Tide generates legitimate traffic using **11 weighted background patterns**.
 
 *(Gesture to the left card)* Four core drivers create everyday realism: random payments—where 80% of spending flows toward popular business hubs—fraudster camouflage so criminals still buy groceries, regular salaries centered at \$1,636, and rare high-value transfers up to a million dollars.
 
@@ -41,10 +41,10 @@ Even wilder is the bright orange bar, Experiment E: turning *off* all seven coun
 
 ---
 
-## Act II — Member 2: Hiding Crime Inside the World `[4:40 – 9:25]`
+## Part 2 — Member 2: Hiding Crime Inside the World `[4:40 – 9:25]`
 
 ### Slide 5 — Risk Score Acts as a Coarse Pool Filter, Not a Fraud Probability `[4:40 – 5:45]`
-"Thanks. In Act II we audit how Tide selects launderers and injects crime.
+"Thanks. In Part 2 we audit how Tide selects launderers and injects crime.
 
 At the top is Paper Equation 2: every individual and business receives a linear risk score based on business type, jurisdiction, age, occupation, and company size. *(Trace the 5-step pipeline left to right)* Reading the paper, you might assume a higher score directly raises your probability of committing fraud. Checking the code shows the score is only a **coarse pool filter**: Tide groups entities into 10 static risk pools, samples a fixed **40% risk / 60% general mix** uniformly, and assigns the *first* account passing structural checks.
 
@@ -60,7 +60,7 @@ At the top is Paper Equation 2: every individual and business receives a linear 
 ### Slide 7 — Extra Layering Hits 3 Schemes — and Inflates Fraud Nodes 3.5× `[7:00 – 8:10]`
 "*(Point to the left bar chart)* Next we tested Tide's extra multi-hop layering switch from off, to default `2–5` hops, to deep `4–8` hops—multiplying transaction volume **only on Overseas, Rapid Movement, and Front Business**, pushing untargeted 2k fraud share from **0.07% to 0.57%**.
 
-*(Point to Clue #2 on the right)* Even more critical for graph neural networks is **Clue #2**: original Tide labels *every* endpoint of a fraud edge as fraudulent—tagging the **global cash system account** and every randomly picked layering intermediary! That inflates fraud-labelled nodes to **15.3%** of the entire graph. In an isolated comparison wrapper restricting labels to core pattern accounts, fraud nodes drop **3.5× down to 4.4%**. Notice how that inflated list also slows down Member 3's engine in Act III."
+*(Point to Clue #2 on the right)* Even more critical for graph neural networks is **Clue #2**: original Tide labels *every* endpoint of a fraud edge as fraudulent—tagging the **global cash system account** and every randomly picked layering intermediary! That inflates fraud-labelled nodes to **15.3%** of the entire graph. In an isolated comparison wrapper restricting labels to core pattern accounts, fraud nodes drop **3.5× down to 4.4%**. Notice how that inflated list also slows down Member 3's engine in Part 3."
 
 ### Slide 8 — Surprise #2: Realized Fraud Is 2× Target Because Budget Stays Half-Empty `[8:10 – 9:25]`
 "Here is **Surprise #2**, which pays off Member 1's Clue #1. Across our 8k baseline, unmodified Tide closely reproduces Paper Table 6: **0.102%** illicit in Low-Illicit and **0.185%** in High-Illicit. Yet the config targets are **0.05%** and **0.09%**—exact half!
@@ -71,7 +71,7 @@ Even in an isolated multigraph run that keeps 100% of parallel edges with **zero
 
 ---
 
-## Act III — Member 3: Under the Hood & Final Verdict `[9:25 – 14:15]`
+## Part 3 — Member 3: Under the Hood & Final Verdict `[9:25 – 14:15]`
 
 ### Slide 9 — One Simple Graph Stores Everything — Silently Erasing 1 in 5 Payments `[9:25 – 10:25]`
 "Thanks. Under the hood, Tide puts the entire fake world into one NetworkX directed graph.

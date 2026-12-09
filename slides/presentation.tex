@@ -95,7 +95,7 @@
 
 \title{Inside a Fake Financial World: Auditing Tide}
 \subtitle{Can We Trust Synthetic Data for Money-Laundering Detection?}
-\author{Team Presentation (Members 1, 2 \& 3)}
+\author{Tze Qing Ginnie Lee, Michelangelo Bettini and Dobri Trifonov}
 \institute{Universit\`a della Svizzera italiana (USI) --- Data Analytics for Fraud Detection}
 \date{December 2026}
 
@@ -124,25 +124,25 @@
   \vspace{8pt}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.32\textwidth}
-      \begin{cleanbox}[USIBlue]{Act I: Normal World (M1)}
+      \begin{cleanbox}[USIBlue]{Part 1 --- Ginnie}
         \footnotesize
-        \textbf{Do payments look real?}\\[5pt]
+        \textbf{Normal World:} do payments look real?\\[5pt]
         $\bullet$ U.S.\ Fed calibration \& decoys\\
         $\bullet$ \alert{\textbf{Surprise \#1:}} why daily rate does nothing
       \end{cleanbox}
     \end{column}
     \begin{column}{0.32\textwidth}
-      \begin{cleanbox}[USIOrange]{Act II: Hidden Crime (M2)}
+      \begin{cleanbox}[USIOrange]{Part 2 --- Michelangelo}
         \footnotesize
-        \textbf{How is fraud injected?}\\[5pt]
+        \textbf{Hidden Crime:} how is fraud injected?\\[5pt]
         $\bullet$ Risk pools, 5 schemes \& layering\\
         $\bullet$ \alert{\textbf{Surprise \#2:}} why 0.05\% target yields 0.10\%
       \end{cleanbox}
     \end{column}
     \begin{column}{0.32\textwidth}
-      \begin{cleanbox}[USITeal]{Act III: Under the Hood (M3)}
+      \begin{cleanbox}[USITeal]{Part 3 --- Dobri}
         \footnotesize
-        \textbf{Does it scale \& hold up?}\\[5pt]
+        \textbf{Under the Hood:} does it scale \& hold up?\\[5pt]
         $\bullet$ $O(N^2)$ shuffle \& laptop swap myth\\
         $\bullet$ \alert{\textbf{Surprise \#3:}} 1 in 5 payments erased
       \end{cleanbox}
@@ -658,7 +658,7 @@
 \appendix
 
 % BACKUP A (M1 Q&A): Table 4/5/17 Calibration & Exp A-G
-\begin{frame}{Backup A (M1 Q\&A): Paper Calibration \& Exp A--G Metrics}
+\begin{frame}{Backup A (Ginnie Q\&A): Paper Calibration \& Exp A--G Metrics}
   \vspace{-5pt}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.488\textwidth}
@@ -687,7 +687,7 @@
   \end{columns}
 
   \vspace{3pt}
-  {\scriptsize\textbf{Member 1 Controlled 1k Parameter Sweep (\texttt{configs/m1\_exp\_A..G.yaml}, Seed 42, 22 Fraud Patterns)}\\[2pt]
+  {\scriptsize\textbf{Ginnie: Controlled 1k Parameter Sweep (\texttt{configs/m1\_exp\_A..G.yaml}, Seed 42, 22 Fraud Patterns)}\\[2pt]
   \setlength{\tabcolsep}{3.2pt}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -705,7 +705,7 @@
 \end{frame}
 
 % BACKUP B (M2 Q&A): Wrapper Fix A/B Audit
-\begin{frame}{Backup B (M2 Q\&A): Isolated Wrapper Fix A/B Audit (8k LI)}
+\begin{frame}{Backup B (Michelangelo Q\&A): Isolated Wrapper Fix A/B Audit (8k LI)}
   \vspace{-6pt}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.46\textwidth}
@@ -742,7 +742,7 @@
 \end{frame}
 
 % BACKUP C (M2 Q&A): Homophily Sweep
-\begin{frame}{Backup C (M2 Q\&A): Homophily --- Confounded 8k E4 vs.\ Controlled 2k E4b}
+\begin{frame}{Backup C (Michelangelo Q\&A): Homophily --- Confounded 8k E4 vs.\ Controlled 2k E4b}
   \vspace{-5pt}
   \begin{center}
     \includegraphics[width=0.95\textwidth,height=0.52\textheight,keepaspectratio]{../plots/m2_homophily.pdf}
@@ -757,7 +757,7 @@
 \end{frame}
 
 % BACKUP D (M2 Q&A): E6 Observable Audit & Findings F1-F13
-\begin{frame}{Backup D (M2 Q\&A): E6 Constraint Audit \& Findings Map}
+\begin{frame}{Backup D (Michelangelo Q\&A): E6 Constraint Audit \& Findings Map}
   \vspace{-5pt}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.488\textwidth}
@@ -779,7 +779,7 @@
       \end{tabular}}
     \end{column}
     \begin{column}{0.488\textwidth}
-      \begin{compactbox}[USISlate]{Member 2 Code Audit Reference (F1--F13)}
+      \begin{compactbox}[USISlate]{Michelangelo: Code Audit Reference (F1--F13)}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{1.5pt}
           \item \textbf{F1 (Layering):} ROT/RFM/FBA only (\texttt{patterns/base.py:512}).
@@ -796,7 +796,7 @@
 \end{frame}
 
 % BACKUP E (M3 Q&A): Default 8k Bottlenecks & 1.85x Non-Breaking Fixes
-\begin{frame}{Backup E (M3 Q\&A): Default 8k Bottlenecks \& 1.85$\times$ Non-Breaking Fixes}
+\begin{frame}{Backup E (Dobri Q\&A): Default 8k Bottlenecks \& 1.85$\times$ Non-Breaking Fixes}
   \vspace{-6pt}
   {\scriptsize\textcolor{USIGrey}{\emph{Full 1-year default run: 8,000 individuals, 6.4M surviving transactions, 180 fraud patterns}}}
   \vspace{1pt}
@@ -814,7 +814,7 @@
 \end{frame}
 
 % BACKUP F (M3 Q&A): Edge Overwrites & Unfilled Budget Calibration
-\begin{frame}{Backup F (M3 Q\&A): Edge Overwrites \& $O(N^2)$ Shuffle Fix}
+\begin{frame}{Backup F (Dobri Q\&A): Edge Overwrites \& $O(N^2)$ Shuffle Fix}
   \vspace{-5pt}
   \begin{center}
     \includegraphics[width=0.88\textwidth,height=0.40\textheight,keepaspectratio]{../plots/slide_backup_collisions.pdf}
@@ -838,7 +838,7 @@
 \end{frame}
 
 % BACKUP G (M3 Q&A): Compact 40-Byte Record, Amdahl & Audit Map
-\begin{frame}{Backup G (M3 Q\&A): 40-Byte Record, Amdahl Ceiling \& M3 Audit Map}
+\begin{frame}{Backup G (Dobri Q\&A): 40-Byte Record, Amdahl Ceiling \& Audit Map}
   \vspace{-6pt}
   \begin{center}
     \includegraphics[width=0.95\textwidth,height=0.37\textheight,keepaspectratio]{../plots/slide_backup_struct_parallel.pdf}
@@ -853,7 +853,7 @@
       \end{compactbox}
     \end{column}
     \begin{column}{0.488\textwidth}
-      \begin{compactbox}[USISlate]{Member 3 Code Audit Reference}
+      \begin{compactbox}[USISlate]{Dobri: Code Audit Reference}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{0.4pt}
           \item \textbf{Simple graph:} \texttt{graph\_generator.py:46} (\texttt{nx.DiGraph})

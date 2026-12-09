@@ -315,3 +315,69 @@ Canonical Architecture & Experimental Decision Records (ADR format) per `AGENTS.
   3. Built `slides/presentation.tex` → `slides/presentation.pdf` (compiled cleanly with **0 errors, 0 Overfull warnings** across all 20 content/backup slides; all 21 pages visually verified) and synced `slides/presentation_script.md` with exact timestamps, visual cues, and a Q&A Backup cheat sheet.
 - **Alternatives Considered & Why Rejected:** Packing 16+ main slides into a hurried 15-minute slot or repeating recap points on standalone summary slides.
 - **Downstream Impact:** Canonical deck (`slides/presentation.pdf`) and speaking script (`slides/presentation_script.md`) for Tue Dec 8 team rehearsal and `slides.pdf` in the Dec 9 iCorsi `.zip` upload.
+
+---
+
+## DEC-214: Member 2 slides follow the team deck and run exactly 5:00
+- **Date:** 2026-12-07
+- **Owner / Area:** Member 2
+- **Status:** Accepted
+- **Context:** `origin/master` (`5d03b47`) adds the team's `slides/final_presentation.tex` and `slides/final_script.md`. In them, slides 6–10 are Member 2's (Act II), timed at 4:50. The user requires Member 2's part to last exactly 5:00. M2_TODO Phase 7 planned four slides of about 4:30 using Member 3's template; the team format replaces that plan.
+- **Decision:** `slides/member2_slides.tex` copies the preamble of `final_presentation.tex` (no `\input`), keeps team slides 6–10 and Backups B–C, and compiles to `slides/member2_slides.pdf`. Text changes against the team version: slide 9 is labelled "patched multigraph" and says "main cause … overwrites add <0.01 pp (one seed)" instead of "Root Cause Proven … +0.008 pp" (RUN-210: 0.1015% − 0.0941% = 0.0074 pp, one seed; the comparison does not cleanly separate the two effects). Slide 10 gives E4b ranges of 0.53–0.57 → 0.46–0.47 (RUN-208) instead of 0.54 → 0.47, and ends with the Act III hand-off. Slide 6 says "two-thirds" (16/24 countries) instead of "66% of all entities". Backup B labels fix rows "Patched". `slides/member2_script.md` sets slots of 55/65/60/65/55 s: 679 spoken words at 145 wpm plus nine 2 s figure pauses.
+- **Alternatives Considered & Why Rejected:** Editing `final_presentation.tex` directly was rejected because the team owns that file and Member 2 adds only new files. The 4-slide 4:30 plan was rejected because the team has already merged five Member 2 slides. Adapting to the 13-slide `slides/presentation.tex` (DEC-011, Member 2 = slides 5–8, 4:45) was considered after the pull; on 2026-12-07 the user chose to keep the 16-slide `final_presentation.tex` layout.
+- **Downstream Impact:** If the team accepts the text changes, they need porting into `final_presentation.tex` slides 6, 9 and 10, and `final_script.md` Act II should take the new script (4:40–9:40, which moves Act III by 10 s). The deck needs `plots/slide_m2_patterns.pdf` from `origin/master`.
+
+---
+
+## DEC-215: Member 2 slides follow the 13-slide team deck and run 4:45 (supersedes DEC-214)
+- **Date:** 2026-12-09
+- **Owner / Area:** Member 2
+- **Status:** Accepted (supersedes DEC-214)
+- **Context:** `origin/master` `0afdc8f` (Dobri, 2026-12-07) deletes `slides/final_presentation.{tex,pdf}` and `slides/final_script.md` and makes the 13-slide `slides/presentation.tex` the only team deck (DEC-010/DEC-011 as revised there). Member 2 owns slides 5–8 there, slot 4:40–9:25 (4:45), with homophily moved to Backup C and the E6 audit to Backup D. DEC-214's 16-slide version no longer matches any team file. On 2026-12-09 the user chose to adapt.
+- **Decision:** `slides/member2_slides.tex` now copies the preamble of `presentation.tex` (no `\input`) and team slides 5–8 plus Backups B–D, and compiles to `slides/member2_slides.pdf` (8 pages, no content Overfull warnings). The DEC-214 corrections carry over: slide 5 says "two-thirds" instead of "66% of all entities"; slide 8 labels the multigraph run "patched", says overwrites add "<0.01 pp (one seed)" instead of "+0.008 pp", shows the config target (0.05% / 0.09%) in the first pill instead of "Matches Table 6" (the Table 6 match is spoken), and ends with the Act III hand-off; Backup B labels fix rows "Patched"; Backup C gives E4b ranges 0.53–0.57 → 0.46–0.47 and edge ≈ 0.002 (RUN-208) instead of 0.54 → 0.47 and 0.0019. `slides/member2_script.md` uses the team slots 65/75/70/75 s: 634 spoken words at 145 wpm plus ten 2 s figure pauses ≈ 4:42. Homophily moves to the Q&A pointers. The 16-slide versions are kept outside the repo as scratch backups only.
+- **Alternatives Considered & Why Rejected:** Keeping the 16-slide 5:00 version (DEC-214) was rejected because its team deck no longer exists. Editing `presentation.tex` directly was rejected because the team owns it and Member 2 adds only new files.
+- **Downstream Impact:** If the team accepts the text changes, they need porting into `presentation.tex` slides 5 and 8 and Backups B–C, and into `presentation_script.md` Act II. Act II timing is unchanged (4:40–9:25), so Act III does not move.
+
+---
+
+## DEC-216: One merged Member 2 deck in `slides/member2/`, notes kept apart
+- **Date:** 2026-12-09
+- **Owner / Area:** Member 2
+- **Status:** Accepted (updates file locations in DEC-215)
+- **Context:** After DEC-215, `slides/` held a standalone Member 2 deck (`member2_slides.*`), its script (`member2_script.md`) and a merged team deck with its script, all loose next to the team's files. `origin/master` `0afdc8f` was pulled, which removes the obsolete `final_presentation.*` and `final_script.md`.
+- **Decision:** All Member 2 slide files live in `slides/member2/`: `member2_merged_presentation.tex` → `.pdf` (team `presentation.tex` with Member 2's slides 5–8 and Backups B–D, 21 pages; figure paths `../../plots/`; compile from `slides/member2/`). Speaker notes live apart in `slides/member2/notes/member2_merged_script.md` (team script with Member 2's Act II, the Act II timing table and the Member 2 Q&A pointers). The standalone `member2_slides.{tex,pdf}` and `member2_script.md` were moved to the macOS Trash on the user's request; their content is in the merged files. Team files in `slides/` are unchanged.
+- **Alternatives Considered & Why Rejected:** Keeping the standalone deck for solo rehearsal was rejected as a duplicate. Moving the team's scripts into a notes folder was rejected because the team owns them.
+- **Downstream Impact:** If the team adopts Member 2's text, they copy slides 5–8 and Backups B–C from `slides/member2/member2_merged_presentation.tex` into `slides/presentation.tex`.
+
+---
+
+## DEC-217: Speaker names on the team deck's title slide
+- **Date:** 2026-12-09
+- **Owner / Area:** Member 2 (team file, at the user's request)
+- **Status:** Accepted
+- **Context:** The title slide of `slides/presentation.tex` read "Team Presentation (Members 1, 2 \& 3)".
+- **Decision:** The `\author` line in `slides/presentation.tex` and in `slides/member2/member2_merged_presentation.tex` now reads "Tze Qing Ginnie Lee, Michelangelo Bettini and Dobri Trifonov"; both PDFs were recompiled (21 pages each). This is the only edit to the team-owned `presentation.tex`, an exception to M2_TODO rule 1 that the user approved on 2026-12-09.
+- **Alternatives Considered & Why Rejected:** Changing only the merged deck was rejected by the user.
+- **Downstream Impact:** The team should know `presentation.tex`/`.pdf` changed before the next commit to it.
+
+---
+
+## DEC-218: Speaker first names replace M1/M2/M3 labels; consolidated Member 2 report
+- **Date:** 2026-12-09
+- **Owner / Area:** Member 2 (team deck edit at the user's request)
+- **Status:** Accepted (extends DEC-217)
+- **Context:** The decks labelled acts and backups "M1/M2/M3" and "Member 1/3". The user asked for names in author order (Tze Qing Ginnie Lee, Michelangelo Bettini, Dobri Trifonov), using "Ginnie" for the first. Member 2's work was spread across KB §2, RUN-201–211, DEC-201–217 and older notes in `prj_3/`.
+- **Decision:** In `slides/presentation.tex` and `slides/member2/member2_merged_presentation.tex`: roadmap boxes read "Act I --- Ginnie", "Act II --- Michelangelo", "Act III --- Dobri", with the act names moved into each box's first line so the titles fit; backup titles read "(Ginnie Q\&A)", "(Michelangelo Q\&A)", "(Dobri Q\&A)"; "Member 1/3" box labels and the Act III hand-off use first names; "M3 Audit Map" became "Audit Map". Both PDFs recompiled (21 pages, no new warnings). Speaker scripts still say "Member 1/2/3". Added `docs/project3/M2_REPORT.md`, a single Member 2 report summarising method, results E1–E6 and fix comparisons, with every number traced to RUN entries or `m2_results.json`.
+- **Alternatives Considered & Why Rejected:** Full names in box titles wrapped onto two lines.
+- **Downstream Impact:** The team should know `presentation.tex`/`.pdf` changed again before committing to them.
+
+---
+
+## DEC-219: "Part 1/2/3" replaces "Act I/II/III"
+- **Date:** 2026-12-09
+- **Owner / Area:** Member 2 (team files edited at the user's request)
+- **Status:** Accepted (extends DEC-218)
+- **Context:** The user found the theatrical "Act" framing unsuitable for a technical talk.
+- **Decision:** Visible "Act I/II/III" became "Part 1/2/3", and "three acts" became "three parts", in `slides/presentation.tex`, `slides/member2/member2_merged_presentation.tex`, `slides/presentation_script.md` and `slides/member2/notes/member2_merged_script.md`. LaTeX comments, `storytelling_plan.md` and earlier DEC/KB entries keep the old wording. Both PDFs recompiled (21 pages, no new warnings).
+- **Alternatives Considered & Why Rejected:** "Section" and "Chapter" read as document structure rather than speaker hand-offs.
+- **Downstream Impact:** Team members should rehearse from the updated scripts.

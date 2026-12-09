@@ -27,7 +27,7 @@ Read first: `Tide/AGENTS.md` (Member 3's agent guide: documentation protocol, kn
 2. **Exceptions:** you may **append** to `docs/project3/RESULTS_LOG.md` and `docs/project3/DECISIONS.md`. You may **fill section 2** of `docs/project3/REPORT_AND_SLIDES_KB.md` (marked "Member 2 Primary"). Touch nothing else in those files.
 3. **New files use the `m2_` prefix:**
    - `experiments/m2_*.py`, `configs/m2_*.yaml`, `plots/m2_*.pdf`, `outputs/m2/<run>/`;
-   - `slides/member2_*`, `tests/test_m2_*.py`.
+   - `slides/member2/` (decks) and `slides/member2/notes/` (speaker notes), `tests/test_m2_*.py`.
    Before creating a file, check that the name is free.
 4. **Entry numbering:** `RUN-2xx` and `DEC-2xx`, so you never collide with Member 3's numbers (they use RUN-001…010 and DEC-001…008).
 5. **Long commands:** any command expected to take more than one minute (every 2k or 8k generation, big CSV passes) is **not run by you**. Write it in a script, give the user the command and working directory (`prj_3/Tide`), and wait for their report. Quick checks (tests, 300–1,000-individual runs under a minute, small parsing) you may run.
@@ -53,8 +53,10 @@ Read first: `Tide/AGENTS.md` (Member 3's agent guide: documentation protocol, kn
 
 ## 4. Tasks
 
+**Status updated 2026-12-07:** checked items are complete; unchecked items with a **Partial** note still have gaps. Phases 7 and 8 remain excluded from the completed work. RUN-211 records that large CSVs were removed after analysis, except the full LI baseline.
+
 ### Phase 0 — Environment
-- [ ] From `Tide/`:
+- [x] From `Tide/`:
   ```bash
   uv venv --python /opt/homebrew/bin/python3.12 .venv
   ```
@@ -63,8 +65,8 @@ Read first: `Tide/AGENTS.md` (Member 3's agent guide: documentation protocol, kn
   uv pip install -e . --no-build-isolation --no-deps
   ```
   `.venv/` is gitignored.
-- [ ] Smoke check (quick): `import tide, networkx, pandas` works; `.venv/bin/python main.py --help` runs.
-- [ ] Append `DEC-201` (environment: same stack as DEC-001, no forex-python, reason).
+- [x] Smoke check (quick): `import tide, networkx, pandas` works; `.venv/bin/python main.py --help` runs.
+- [x] Append `DEC-201` (environment: same stack as DEC-001, no forex-python, reason).
 
 ### Phase 1 — The wrapper `experiments/m2_run.py`
 
@@ -93,32 +95,33 @@ The config files stay plain upstream-schema YAML; fixes are chosen only on the c
 Leave out the sorted-list determinism tweak from `9e6a2d1`. Add it only if gate G1 still passes with it on.
 
 **Gates.** Each needs a 300-individual config, `configs/m2_gate.yaml` (copy `graph.yaml`; `individuals: 300`, `num_illicit_patterns: 60`, `target_fraud_ratio: null`, `per_account_per_day: 0.2`, seed 42). It must finish in under a minute; if it doesn't, reduce it.
-- [ ] **G1 (no-op):** `m2_run.py --no-annotate` vs `main.py`, same config → identical SHA-256 for `generated_nodes.csv`, `generated_edges.csv` and `generated_transactions.csv`. In `generated_patterns.json`, everything except `metadata.generation_timestamp` must be identical (Member 3's quirk 6).
-- [ ] **G2 (annotation only):** default `m2_run.py` vs `main.py` → nodes CSV identical. Transactions and edges CSV identical once the `is_layering` column is dropped. JSON identical once the `is_layering` keys and the timestamp are dropped.
-- [ ] **G3 (fidelity):** `m2_run.py --fix all` vs `Tide_member_2`'s code (run `main.py` from inside `Tide_member_2/` with the same gate config copied there as `configs/m2_gate.yaml`) → identical CSV hashes. If the only difference is ordering caused by the sorted-list tweak, compare sorted rows and record that in the RUN entry.
-- [ ] Tests: `tests/test_m2_wrapper.py`. Port `Tide_member_2/tests/test_multigraph_fixes.py`, adapted to the wrapper (each fix on and off). Run them under `.venv`.
-- [ ] Append `DEC-202` (wrapper design and how `main.py` is executed), `DEC-203` (annotation), `DEC-204` (the revised fraud-label rule and why: cash node and layering intermediaries were labelled). Append `RUN-201` with the G1–G3 results.
+- [x] **G1 (no-op):** `m2_run.py --no-annotate` vs `main.py`, same config → identical SHA-256 for `generated_nodes.csv`, `generated_edges.csv` and `generated_transactions.csv`. In `generated_patterns.json`, everything except `metadata.generation_timestamp` must be identical (Member 3's quirk 6).
+- [x] **G2 (annotation only):** default `m2_run.py` vs `main.py` → nodes CSV identical. Transactions and edges CSV identical once the `is_layering` column is dropped. JSON identical once the `is_layering` keys and the timestamp are dropped.
+- [x] **G3 (fidelity):** `m2_run.py --fix all` vs `Tide_member_2`'s code (run `main.py` from inside `Tide_member_2/` with the same gate config copied there as `configs/m2_gate.yaml`) → identical CSV hashes. If the only difference is ordering caused by the sorted-list tweak, compare sorted rows and record that in the RUN entry. **Observed:** CSV hashes matched (RUN-201); the old `main.py` was invoked from the Tide root to respect the parent run rule, rather than copying a config into the read-only old repo.
+- [ ] Tests: `tests/test_m2_wrapper.py`. **Partial:** wrapper and metrics tests pass (8 tests), including keyed multigraph filtering and selected fixes on/off; the full old test suite was not ported and not every fix has a behavioral on/off test. Port `Tide_member_2/tests/test_multigraph_fixes.py`, adapted to the wrapper (each fix on and off). Run them under `.venv`.
+- [x] Append `DEC-202` (wrapper design and how `main.py` is executed), `DEC-203` (annotation), `DEC-204` (the revised fraud-label rule and why: cash node and layering intermediaries were labelled). Append `RUN-201` with the G1–G3 results.
 
 ### Phase 2 — Port analysis scripts and configs
-- [ ] Copy each `Tide_member_2/configs/m2_e*.yaml` to `Tide/configs/` unchanged (all 17; `m2_small.yaml` too). First check none exist. These configs are upstream-schema; their `graph.yaml`-derived values differ from `Tide/configs/graph.yaml` only in non-random `pattern_frequency` counts and comments, which have no effect with `random: true`.
-- [ ] New configs:
+- [x] Copy each `Tide_member_2/configs/m2_e*.yaml` to `Tide/configs/` unchanged (all 17; `m2_small.yaml` too). First check none exist. These configs are upstream-schema; their `graph.yaml`-derived values differ from `Tide/configs/graph.yaml` only in non-random `pattern_frequency` counts and comments, which have no effect with `random: true`.
+- [x] New configs:
   - **E4b:** `m2_e4b_r{15,40,80}_ci{0,1}.yaml` (6 files). Base: `graph.yaml` with `individuals: 2000`; vary only `fraud_selection_config.high_risk_ratio` ∈ {0.15, 0.40, 0.80} and `layering_config.use_clustered_intermediaries` ∈ {false, true}. Find the exact key names in `tide/patterns/base.py` `get_mixed_risk_entities` and `generate_layering_transactions`.
   - **Fix A/B:** no new configs. Use `m2_e1_li.yaml` with the different `--fix` options (§Phase 3).
 - [ ] Port `Tide_member_2/scripts/m2_{metrics,analyze,pattern_check,chain_lengths,distribution_plots,pattern_figure}.py` to `experiments/m2_*.py`:
+  - **Status:** the six scripts exist with adapted functionality; the shared `load_tide_run` helper is not used, and not every script independently validates the annotation.
   - load runs with `notebooks/analysis_utils.load_tide_run` where it fits;
   - apply the §6 metric definitions;
   - read `is_layering` from the CSV/JSON and fail with a clear message if it is missing;
   - write numbers to `outputs/m2/summary/*.csv` and figures to `plots/m2_*.pdf`.
-- [ ] Do **not** edit `notebooks/analysis_utils.py`. Wrap or copy any helper you need into `experiments/m2_*.py`.
+- [x] Do **not** edit `notebooks/analysis_utils.py`. Wrap or copy any helper you need into `experiments/m2_*.py`.
 
 ### Phase 3 — Run script (the user runs it)
-- [ ] Write `experiments/m2_run_all.sh`, modelled on `Tide_member_2/scripts/m2_run_experiments.sh`:
+- [x] Write `experiments/m2_run_all.sh`, modelled on `Tide_member_2/scripts/m2_run_experiments.sh`:
   - stop on the first error;
   - refuse to overwrite an existing output directory;
   - snapshot the config;
   - run `/usr/bin/time -l` and `tee` the log into `outputs/m2/<run>/log.txt`;
   - accept a set name so the user can run sets separately.
-- [ ] Sets:
+- [x] Sets:
 
 | Set | Runs | Command form | Size |
 |---|---|---|---|
@@ -129,44 +132,46 @@ Leave out the sorted-list determinism tweak from `9e6a2d1`. Add it only if gate 
 | `e4b` | 6 configs from Phase 2 | same | 2k |
 | `fixab` | `m2_e1_li` × {`--fix multigraph`, `--fix label_rule`, `--fix risk_base`, `--fix fba_cycles`, `--fix age_clusters`, `--fix all`} → `outputs/m2/fixab_<fix>/` | wrapper with fixes | 8k |
 
-- [ ] **Disk:** each 8k run writes about 2 GB of CSV. After a set has been analysed (Phase 4), the user may delete `generated_edges.csv` / `generated_transactions.csv`, except in `outputs/m2/m2_e1_li/`. Put the delete command in the script as a separate, explicit, opt-in step; never run it yourself.
-- [ ] Give the user one command per set, with the working directory `prj_3/Tide`. Wait for each report before analysing that set.
+- [x] **Disk:** each 8k run writes about 2 GB of CSV. After a set has been analysed (Phase 4), the user may delete `generated_edges.csv` / `generated_transactions.csv`, except in `outputs/m2/m2_e1_li/`. Put the delete command in the script as a separate, explicit, opt-in step; never run it yourself.
+- [x] Give the user one command per set, with the working directory `prj_3/Tide`. Wait for each report before analysing that set.
 
 ### Phase 4 — Analysis (after each set is reported done)
-- [ ] For every run, record in `outputs/m2/summary/combined_summary.csv`:
+- [ ] For every run, record in `outputs/m2/summary/combined_summary.csv`: **Partial:** all 29 runs have core transaction, pattern, cluster, homophily, budget and timing metrics; per-type edge counts are yielded pattern edges, not surviving edges attributable to a type.
   - accounts, transactions, fraud transactions, illicit share, imbalance;
   - requested vs injected patterns; patterns and fraud edges per type;
   - fraud nodes and fraud-node share; both homophily metrics (from the log); cluster sizes (from the log);
   - **background budget vs background actually generated** (budget = fraud / target − fraud; generated = transactions − fraud);
   - runtime and peak RSS.
-- [ ] **E1:** table of original vs paper (LI 0.10%, HI 0.19%) vs config target, plus the "fixed" column from `Tide_member_2/m2_results` (labelled). Cross-check `m2_e1_li` against Member 3's RUN-002 (6,385,895 transactions, 6,484 fraud): they must match, or the setup differs.
-- [ ] **E2:** share vs N with and without a target, plus a budget-vs-generated panel.
-- [ ] **E3:** fraud edges per pattern type (F1: only ROT, RFM and FBA change), path lengths, time spans, F7 timing check.
-- [ ] **E4 / E4b:** homophily metrics, cluster sizes and fraud-node counts. E4b gives the single-variable result.
-- [ ] **Fix A/B:** one table, original vs each fix alone vs all fixes: share, fraud-node ratio, both homophily metrics, cluster sizes, FBA deposit counts. Expected (verify, don't assume):
+- [x] **E1:** table of original vs paper (LI 0.10%, HI 0.19%) vs config target, plus the "fixed" column from `Tide_member_2/m2_results` (labelled). Cross-check `m2_e1_li` against Member 3's RUN-002 (6,385,895 transactions, 6,484 fraud): they must match, or the setup differs.
+- [x] **E2:** share vs N with and without a target, plus a budget-vs-generated panel.
+- [ ] **E3:** fraud edges per pattern type (F1: only ROT, RFM and FBA change), path lengths, time spans, F7 timing check. **Partial:** yielded counts, unambiguous path lengths and timing checks are logged in RUN-205; per-type time-span summaries are not included.
+- [x] **E4 / E4b:** homophily metrics, cluster sizes and fraud-node counts. E4b gives the single-variable result.
+- [ ] **Fix A/B:** one table, original vs each fix alone vs all fixes: share, fraud-node ratio, both homophily metrics, cluster sizes, FBA deposit counts. **Partial:** results are logged in RUN-209–210 and the combined summary, but the FBA counts and cluster sizes are not consolidated into one table. Expected (verify, don't assume):
   - `multigraph` moves the share only slightly (around 0.094–0.110%, not 0.05%);
   - `label_rule` takes the fraud-node ratio from about 0.15 to about 0.04.
-- [ ] **E6:** new `experiments/m2_pattern_compliance.py`. For each instance in `outputs/m2/m2_e1_li/generated_patterns.json`, check the current `configs/patterns.yaml` constraints:
+- [ ] **E6:** new `experiments/m2_pattern_compliance.py`. **Partial:** RUN-207 records observable count, timing, amount-range and ratio checks; hidden camouflage draws, pre-layering amounts and some per-pattern constraints cannot be established from the exported JSON. For each instance in `outputs/m2/m2_e1_li/generated_patterns.json`, check the current `configs/patterns.yaml` constraints:
   - amount ranges (excluding camouflage draws: an amount outside the pattern range but inside the legitimate distribution counts as camouflage, and the share is reported separately);
   - deposit, hop and coordinator counts; timing windows; outflow and return ratios; periodic interval.
   Report the compliance % per constraint and per pattern. Expected to surface F2 (FBA cycles, original code) and F7 (RFM timing).
-- [ ] Append one `RUN-2xx` per set (template: `Tide/AGENTS.md` §3.2), including exact commands, the commit (`git rev-parse --short HEAD`), the fixes used and output hashes.
+- [x] Append one `RUN-2xx` per set (template: `Tide/AGENTS.md` §3.2), including exact commands, the commit (`git rev-parse --short HEAD`), the fixes used and output hashes.
 
 ### Phase 5 — Figures (`plots/m2_*.pdf`, use `analysis_utils.setup_slide_style()`)
-- [ ] `m2_patterns.pdf`: one instance of each of the 5 patterns from `outputs/m2/m2_e1_li`, with a topology panel and a timeline panel:
+- [ ] `m2_patterns.pdf`: one instance of each of the 5 patterns from `outputs/m2/m2_e1_li`, with a topology panel and a timeline panel: **Partial:** the PDF exists (RUN-203), but country labels are limited to inferred key endpoints and the dense overview needs cropping/enlargement for slides.
   - nodes laid out left to right by role, with country codes;
   - layering hops coloured from `is_layering`.
   Start from `analysis_utils.plot_pattern_instance` and `Tide_member_2/scripts/m2_pattern_figure.py`, but write the result in `experiments/m2_pattern_figure.py`.
-- [ ] `m2_layering.pdf` (E3), `m2_share_vs_patterns.pdf` (E2 + budget), `m2_fix_ab.pdf` (bar chart), `m2_homophily.pdf` (E4/E4b).
+- [x] `m2_layering.pdf` (E3), `m2_share_vs_patterns.pdf` (E2 + budget), `m2_fix_ab.pdf` (bar chart), `m2_homophily.pdf` (E4/E4b).
 
 ### Phase 6 — Knowledge base
-- [ ] Fill `REPORT_AND_SLIDES_KB.md` §2 from `prj_3/M2_READING_AND_CODE_NOTES.md`, `M2_SECTION_4_FINDINGS.md` and the new RUN entries:
+- [x] Fill `REPORT_AND_SLIDES_KB.md` §2 from `prj_3/M2_READING_AND_CODE_NOTES.md`, `M2_SECTION_4_FINDINGS.md` and the new RUN entries:
   - Eq. 2 and Table 12; clusters; mixed sampling (`high_risk_ratio` 0.40, first candidate that fits); the 5 patterns with config values vs Table 13;
   - layering; injection order and budget; findings F1–F13 with `file:line` references.
   Replace the open note about `max_score`: `min(score, max_score)` at `tide/entities/individual.py:26` and `business.py:49`; the code default is 0.9 but the config sets 1.0; the cap never binds (maximum reachable score 0.52 individual, 0.60 business on original code).
-- [ ] Add Member 2 Q&A answers (from `prj_3/TODO_member2.md` §7) under §2. Mark which findings were confirmed on data and which come only from reading the code.
+- [x] Add Member 2 Q&A answers (from `prj_3/TODO_member2.md` §7) under §2. Mark which findings were confirmed on data and which come only from reading the code.
 
 ### Phase 7 — Slides
+
+**Status 2026-12-09 (DEC-215, supersedes DEC-214):** `origin/master` `0afdc8f` deleted `final_presentation.*`; the team deck is now the 13-slide `slides/presentation.tex` (Member 2 = slides 5–8 + Backups B–D, 4:40–9:25). Done: Member 2 part rebuilt on that layout and retimed to **4:45** (≈4:42 estimated). Since DEC-216 the only copies are the merged deck `slides/member2/member2_merged_presentation.{tex,pdf}` and its notes `slides/member2/notes/member2_merged_script.md`. Remaining: rehearse with a timer; send the slide 5/8 and Backup B/C text corrections to the team for `presentation.tex`. `0afdc8f` pulled on 2026-12-09. This supersedes the 4-slide / 4:30 plan below.
 - [ ] **Blocked on the team:** confirm the deck uses Member 3's Beamer template. If confirmed:
   - create `slides/member2_slides.tex` reusing the preamble from `slides/member3_slides.tex` (copy it; do not `\input` their file);
   - write the speaker notes in `slides/member2_script.md`, in Member 3's format.

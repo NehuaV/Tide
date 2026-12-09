@@ -632,3 +632,15 @@ Canonical experiment ledger per `AGENTS.md` §3.2. Every entry records exact com
   - `cd slides && pdflatex -interaction=nonstopmode presentation.tex` (×2 passes)
 - **Output Artifacts:** `notebooks/analysis.ipynb` (17 cells, executed cleanly with `0` errors), `notebooks/analysis_utils.py`, `plots/m1_amount_distributions.pdf`, `plots/m1_experiments.pdf`, `plots/slide_m2_patterns.pdf`, `plots/m3_dataset_{degree_dist,amount_dist,imbalance_temporal}.pdf`, `slides/storytelling_plan.md`, `slides/presentation.tex`, `slides/presentation.pdf` (21 pages: Title + 13 main slides + 7 Q&A backups, 0 content Overfull warnings, visually verified across all 21 pages), `slides/presentation_script.md`.
 - **Takeaways:** Unified the entire team's code, structured JSON ledgers (`m1_results.json`, `m2_results.json`, `profiling_results.json`, `optimization_benchmark_8k.json`), vector PDF plots, and Beamer presentation into a reproducible, visually verified, contradiction-free deliverable ready for the Dec 8 rehearsal and Dec 9 iCorsi upload.
+
+---
+
+## RUN-211: Member 2 output retention (large CSVs removed)
+- **Date / Time:** 2026-12-07 (Europe/Zurich).
+- **Git Commit:** `6a8183f`.
+- **Environment:** macOS arm64; no generation or analysis run.
+- **Command / Script:** After user confirmation, deleted `generated_edges.csv` and `generated_transactions.csv` (68 files, 29.3 GB) from every `outputs/m2/<run>/` except `outputs/m2/m2_e1_li/`. This covers E1 HI, E2, E3, E4, E4b, Fix A/B and the six gate folders.
+- **Config & Overrides:** None changed.
+- **Output Artifacts:** Every run folder keeps `generated_nodes.csv`, `generated_patterns.json`, `log.txt` and `config.yaml`; `outputs/m2/summary/` is unchanged; `outputs/m2/m2_e1_li/` is kept in full (baseline with `is_layering`). `outputs/m2/` is now 1.6 GB.
+- **Metrics Collected:** Before deletion, `outputs/m2/summary/combined_summary.csv` was checked complete for all 29 experiment runs (transactions, fraud, share, imbalance, surviving background, fraud nodes, CSV SHA-256s), and every run's transaction count and transaction SHA-256 were confirmed present in RUN-203–RUN-209 above; gate hashes are in RUN-201.
+- **Comparison to Paper & Takeaways:** No new results. To regenerate a deleted CSV, rerun the run's command from its RUN entry (seed 42, `PYTHONHASHSEED=0`, `experiments/m2_run.py` with the same `--fix` options) into a new directory and compare against the recorded SHA-256. `experiments/m2_metrics.py` and `m2_distribution_plots.py` need the transaction CSV, so they now run only on `m2_e1_li` unless a run is regenerated; all other `m2_*` scripts read nodes, pattern JSON, logs or the summary.
